@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.output/
+.wxt/
+.wrangler/
+*.log
+
+.env
+.env.*
+!.env.example
+
+.DS_Store
+.idea/

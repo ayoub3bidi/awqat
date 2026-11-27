@@ -1,0 +1,38 @@
+{
+  "name": "awqat-site",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Landing page and privacy policy for Awqat, served at awqat.ayoub3bidi.me.",
+  "license": "MIT",
+  "homepage": "https://awqat.ayoub3bidi.me",
+  "type": "module",
+  "packageManager": "pnpm@10.24.0",
+  "scripts": {
+    "preview": "pnpm build && wrangler dev --port 4321",
+    "build": "tsc && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "test": "vitest run",
+    "deploy": "pnpm build && wrangler deploy"
+  },
+  "dependencies": {
+    "@fontsource/alexandria": "^5.3.0",
+    "@fontsource/ibm-plex-sans-arabic": "^5.3.0",
+    "@fontsource/inter": "^5.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.7",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^24.19.2",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~7.0.2",
+    "vite": "8.3.8",
+    "vitest": "5.1.0",
+    "wrangler": "4.160.1"
+  }
+}

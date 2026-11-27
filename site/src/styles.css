@@ -1,0 +1,186 @@
+@import "tailwindcss";
+
+/* Self-hosted fonts: no request leaves this origin. */
+@import "@fontsource/inter/latin-400.css";
+@import "@fontsource/inter/latin-500.css";
+@import "@fontsource/inter/latin-600.css";
+@import "@fontsource/alexandria/arabic-400.css";
+@import "@fontsource/alexandria/arabic-500.css";
+@import "@fontsource/alexandria/arabic-600.css";
+@import "@fontsource/alexandria/latin-400.css";
+@import "@fontsource/alexandria/latin-500.css";
+@import "@fontsource/alexandria/latin-600.css";
+@import "@fontsource/ibm-plex-sans-arabic/arabic-400.css";
+@import "@fontsource/ibm-plex-sans-arabic/arabic-600.css";
+
+/* Design tokens from the canvas (Landing page artboard): light-dark(light, dark).
+   Follows the OS unless the theme toggle sets data-theme on <html>. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #1b2120);
+  --ink: light-dark(#14201c, #e8eeeb);
+  --muted: light-dark(#5b6b66, #9aaba5);
+  --line: light-dark(#eef1f0, #2c3533);
+  --field: light-dark(#d5dcd9, #3a4643);
+  --field-bg: light-dark(#f7f9f8, #232b29);
+  --accent: light-dark(#0f6e56, #5dcaa5);
+  --next-bg: light-dark(#e1f5ee, #0e3b31);
+  --next-text: light-dark(#04342c, #cff3e6);
+  --band: light-dark(#f4f6f5, #202826);
+  --chrome: light-dark(#eef1f0, #2a3230);
+  --omni: light-dark(#ffffff, #1b2120);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* Toggle shows the moon in light, the sun in dark. */
+.theme-sun {
+  display: none;
+}
+:root[data-theme="dark"] .theme-sun {
+  display: block;
+}
+:root[data-theme="dark"] .theme-moon {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-sun {
+    display: block;
+  }
+  :root:not([data-theme="light"]) .theme-moon {
+    display: none;
+  }
+}
+
+@theme inline {
+  --font-sans: Inter, system-ui, sans-serif;
+  --font-ar: Alexandria, "IBM Plex Sans Arabic", Inter, system-ui, sans-serif;
+  --font-popup-ar: "IBM Plex Sans Arabic", Inter, system-ui, sans-serif;
+  --font-num: Inter, sans-serif;
+
+  /* The canvas never sets line-height unless it says so: keep the browser's "normal". */
+  --text-xs--line-height: normal;
+  --text-sm--line-height: normal;
+  --text-base--line-height: normal;
+  --text-lg--line-height: normal;
+  --text-2xl--line-height: normal;
+  --text-4xl--line-height: normal;
+
+  --color-bg: var(--bg);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-field: var(--field);
+  --color-field-bg: var(--field-bg);
+  --color-accent: var(--accent);
+  --color-next-bg: var(--next-bg);
+  --color-next-text: var(--next-text);
+  --color-band: var(--band);
+  --color-chrome: var(--chrome);
+  --color-omni: var(--omni);
+  --color-hero: #0f6e56;
+  --color-hero-sub: #c9ede0;
+  --color-amber: #fac775;
+  --color-amber-dot: #e0a93b;
+  --color-on-amber: #412402;
+}
+
+html {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  line-height: normal;
+  -webkit-text-size-adjust: 100%;
+}
+
+html:lang(ar) {
+  font-family: var(--font-ar);
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Hero: faint eight-point-star lattice in the accent color, fading out toward the edges. */
+.hero-pattern {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--accent);
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='none' stroke='%23000' stroke-width='1'%3E%3Cpath d='M16 16h24v24H16zM28 11l17 17-17 17-17-17zM0 0l16 16M56 0 40 16M0 56l16-16M56 56 40 40M28 0v11M28 56V45M0 28h11M56 28H45'/%3E%3C/g%3E%3C/svg%3E")
+    0 0 / 56px 56px repeat,
+    radial-gradient(ellipse 70% 80% at 75% 40%, #000 0%, transparent 75%);
+  mask-composite: intersect;
+  opacity: 0.09;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-pattern {
+    animation: hero-glow 9s ease-in-out infinite alternate;
+  }
+
+  /* Five-dots section: the amber "next" state walks Fajr → Isha, dot and chip in lockstep.
+     Negative delays start every element mid-cycle, so there is no blank first pass. */
+  .arch-dot,
+  .prayer-chip {
+    animation: 10s ease-in-out calc(var(--i) * 2s - 10s) infinite;
+  }
+  .arch-dot {
+    r: 4px;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation-name: dot-next;
+  }
+  .prayer-chip {
+    animation-name: chip-next;
+    border: 1px solid;
+    font-weight: 500;
+  }
+}
+
+@keyframes hero-glow {
+  from {
+    opacity: 0.05;
+  }
+  to {
+    opacity: 0.12;
+  }
+}
+
+@keyframes dot-next {
+  0%,
+  16%,
+  100% {
+    fill: #fac775;
+    transform: scale(1.5);
+  }
+  22%,
+  94% {
+    fill: #fff;
+    transform: scale(1);
+  }
+}
+
+@keyframes chip-next {
+  0%,
+  16%,
+  100% {
+    background: #fac775;
+    border-color: #fac775;
+    color: #412402;
+  }
+  22%,
+  94% {
+    background: transparent;
+    border-color: var(--field);
+    color: var(--ink);
+  }
+}
