@@ -1,0 +1,83 @@
+<p align="center">
+  <img src="site/public/favicon.svg" width="96" height="96" alt="Awqat icon: five dots forming a mihrab arch">
+</p>
+
+<h1 align="center">Awqat · أوقات</h1>
+
+<p align="center">
+  The time left until the next prayer, right in your browser toolbar.
+</p>
+
+## What it does
+
+Awqat puts a countdown to the next prayer on the extension's toolbar badge (`1h23`, `23m`) and makes the badge glow softly when the prayer time arrives. Click it to see today's five prayer times. There's no dashboard, no ads and no account.
+
+- **Lives in your toolbar:** the badge counts down minute by minute. Hover it to see the exact time ("Asr at 15:42").
+- **Glows when it's time:** the badge pulses for one minute at each prayer. You can turn this off.
+- **Right for where you pray:** prayer times are computed on your device. The calculation method is picked from your country, and you can move any prayer a few minutes earlier or later to match your mosque.
+- **Speaks your language:** English, French and Arabic, with a full right-to-left layout. Numbers use Western digits everywhere.
+- **Light and dark:** follows your browser's theme, or you can pick one.
+- **Chrome and Firefox** from one codebase.
+
+Five prayers only. Sunrise isn't a prayer, so after Fajr the countdown goes straight to Dhuhr.
+
+## Privacy
+
+- Prayer times are computed offline with [adhan-js](https://github.com/batoulapps/adhan-js).
+- If you tap "Use my location", your coordinates are sent once to [BigDataCloud](https://www.bigdatacloud.com) to get your city's name. If you search for a city instead, the text you type is sent to [Open-Meteo](https://open-meteo.com).
+- Nothing else leaves your device: no analytics and no tracking. The extension asks for three permissions only: `storage`, `alarms` and `geolocation`.
+
+The full policy is at [awqat.ayoub3bidi.me/privacy](https://awqat.ayoub3bidi.me/privacy).
+
+## Calculation methods
+
+The method is chosen from your country, and you can always change it in the settings.
+
+| Country | Method |
+| --- | --- |
+| Tunisia | Ministry of Religious Affairs: Fajr 18°, Isha 18° (checked against the ministry's published times for Tunis) |
+| Algeria | Fajr 18°, Isha 17° |
+| Morocco | Fajr 19°, Isha 17° (to be checked against the Habous timetable before release) |
+| Egypt | Egyptian General Authority |
+| Saudi Arabia | Umm al-Qura |
+| UAE, Qatar, Kuwait, Turkey, Singapore, Iran | Each country's own preset |
+| US, Canada | ISNA (North America) |
+| UK | Moonsighting Committee |
+| Pakistan, India, Bangladesh, Afghanistan | Karachi (Hanafi Asr by default) |
+| Everywhere else | Muslim World League |
+
+## Repository layout
+
+| Path | What's in it |
+| --- | --- |
+| `site/` | The website: a landing page and a privacy policy in EN/FR/AR. It's built with React and Tailwind, prerendered to static HTML, and deployed to Cloudflare. |
+| _root_ | The extension (WXT, TypeScript, React, Tailwind). Coming next. |
+
+### Run the website locally
+
+You need Node 24 and pnpm 10.
+
+```sh
+cd site
+pnpm install
+pnpm preview   # build, then serve on http://localhost:4321
+pnpm lint      # Biome
+pnpm test      # checks the built pages (run `pnpm build` first)
+```
+
+Pushes to `main` that touch `site/` deploy the site automatically once lint, build and tests pass.
+
+Build steps for the extension, including how to reproduce the exact store zips, will be added here with v1.
+
+## Contributing
+
+Issues and pull requests are welcome, especially:
+
+- prayer times that don't match your local mosque (please include your city, method and the times you expected);
+- translation fixes, or a new language.
+
+This is a side project, maintained on a best-effort basis.
+
+## License and support
+
+[MIT](LICENSE) © 2026 Ayoub Abidi. If Awqat is useful to you, you can [sponsor it on GitHub](https://github.com/sponsors/ayoub3bidi).
