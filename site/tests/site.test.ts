@@ -1,10 +1,13 @@
 // Checks the prerendered output in dist/. Run `pnpm build` first.
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const dist = join(import.meta.dirname, '..', 'dist')
 const SITE = 'https://awqat.ayoub3bidi.me'
+// Editing the inline script in index.html changes its hash: update the CSP in public/_headers.
+const headers = readFileSync(join(dist, '_headers'), 'utf8')
 
 const pages = [
   { file: 'index.html', lang: 'en', dir: 'ltr', url: '/' },
@@ -40,6 +43,12 @@ describe.each(pages)('$file', ({ file, lang, dir, url }) => {
   it('ships only the inline theme script', () => {
     const scripts = html.match(/<script[^>]*>/g) ?? []
     expect(scripts).toEqual(['<script>'])
+  })
+
+  it('has its inline script allowed by the CSP hash in _headers', () => {
+    const script = html.match(/<script>([\s\S]*?)<\/script>/)?.[1] ?? ''
+    const hash = createHash('sha256').update(script).digest('base64')
+    expect(headers).toContain(`'sha256-${hash}'`)
   })
 
   it('does not name the author’s town', () => {

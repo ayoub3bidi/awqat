@@ -1,4 +1,4 @@
-import { AUTHOR_URL, CHROME_URL, href, messages, REPO_URL } from '../i18n'
+import { AUTHOR_URL, CHROME_URL, href, langs, messages, REPO_URL } from '../i18n'
 import type { Lang, Page } from '../i18n/types'
 import { ArchIcon, BRANDS, Brand, PATHS, Stroke } from './icons'
 
@@ -21,7 +21,7 @@ function LangSwitch({ lang, page }: { lang: Lang; page: Page }) {
         <Stroke d={PATHS.chevron} size={14} />
       </summary>
       <ul className="absolute end-0 top-full z-10 mt-1 flex min-w-36 flex-col rounded-xl border border-line bg-bg p-1 shadow-lg">
-        {(['en', 'fr', 'ar'] as const).map((l) => (
+        {langs.map((l) => (
           <li key={l}>
             <a
               href={href(l, page)}
