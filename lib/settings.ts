@@ -1,0 +1,69 @@
+import { storage } from 'wxt/utils/storage'
+import type { Lang } from './i18n'
+import type { PrayerName } from './prayer'
+import { type Madhab, type MethodId, presetFor } from './presets'
+
+export type Settings = {
+  lat: number | null
+  lng: number | null
+  /** IANA timezone of the location, not of the machine. */
+  tz: string
+  label: string
+  country: string | null
+  method: MethodId
+  /** 'auto' lets a location change re-pick the preset; 'user' means the user chose it by hand. */
+  methodSource: 'auto' | 'user'
+  madhab: Madhab
+  adjustments: Record<PrayerName, number>
+  glow: boolean
+  lang: 'auto' | Lang
+  theme: 'system' | 'light' | 'dark'
+}
+
+export const DEFAULTS: Settings = {
+  lat: null,
+  lng: null,
+  tz: 'UTC',
+  label: '',
+  country: null,
+  method: 'MuslimWorldLeague',
+  methodSource: 'auto',
+  madhab: 'shafi',
+  adjustments: { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
+  glow: true,
+  lang: 'auto',
+  theme: 'system',
+}
+
+export const MAX_ADJUSTMENT = 30
+
+export const settingsItem = storage.defineItem<Settings>('sync:settings', {
+  fallback: DEFAULTS,
+  version: 1,
+})
+export const glowUntilItem = storage.defineItem<number>('session:glowUntil', { fallback: 0 })
+export const pendingPrayerItem = storage.defineItem<PrayerName>('session:pendingPrayer')
+
+export const getSettings = () => settingsItem.getValue()
+export const watchSettings = (cb: (next: Settings, prev: Settings) => void) =>
+  settingsItem.watch(cb)
+
+const clamp = (n: number) => Math.max(-MAX_ADJUSTMENT, Math.min(MAX_ADJUSTMENT, Math.round(n)))
+
+/**
+ * Merge a patch into the stored settings. Adjustments are clamped to ±30 min. A new location
+ * re-picks method and madhab from its country, unless the user chose the method by hand.
+ */
+export async function updateSettings(patch: Partial<Settings>): Promise<Settings> {
+  const current = await settingsItem.getValue()
+  const next: Settings = { ...current, ...patch }
+  next.adjustments = Object.fromEntries(
+    Object.entries({ ...current.adjustments, ...patch.adjustments }).map(([k, v]) => [k, clamp(v)]),
+  ) as Settings['adjustments']
+  const moved = patch.lat !== undefined || patch.lng !== undefined || patch.country !== undefined
+  if (moved && next.methodSource === 'auto') {
+    Object.assign(next, presetFor(next.country ?? undefined))
+  }
+  await settingsItem.setValue(next)
+  return next
+}

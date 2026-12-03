@@ -37,7 +37,7 @@ The method is chosen from your country, and you can always change it in the sett
 | --- | --- |
 | Tunisia | Ministry of Religious Affairs: Fajr 18°, Isha 18° (checked against the ministry's published times for Tunis) |
 | Algeria | Fajr 18°, Isha 17° |
-| Morocco | Fajr 19°, Isha 17° (to be checked against the Habous timetable before release) |
+| Morocco | Ministry of Habous: Fajr 19°, Isha 17°, Dhuhr +5 min, Maghrib +5 min (checked against the ministry's published times for Rabat and Casablanca) |
 | Egypt | Egyptian General Authority |
 | Saudi Arabia | Umm al-Qura |
 | UAE, Qatar, Kuwait, Turkey, Singapore, Iran | Each country's own preset |
