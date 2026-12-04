@@ -10,9 +10,9 @@
 
 ## What it does
 
-Awqat puts a countdown to the next prayer on the extension's toolbar badge (`1h23`, `23m`) and makes the badge glow softly when the prayer time arrives. Click it to see today's five prayer times. There's no dashboard, no ads and no account.
+Awqat puts a countdown to the next prayer on the extension's toolbar badge (`23m`) in the last half hour before it, and makes the badge glow softly when the prayer time arrives. Click it to see today's five prayer times. There's no dashboard, no ads and no account.
 
-- **Lives in your toolbar:** the badge counts down minute by minute. Hover it to see the exact time ("Asr at 15:42").
+- **Lives in your toolbar:** the badge counts down the last 30 minutes before each prayer. Hover it any time to see the exact time ("Asr at 15:42").
 - **Glows when it's time:** the badge pulses for one minute at each prayer. You can turn this off.
 - **Right for where you pray:** prayer times are computed on your device. The calculation method is picked from your country, and you can move any prayer a few minutes earlier or later to match your mosque.
 - **Speaks your language:** English, French and Arabic, with a full right-to-left layout. Numbers use Western digits everywhere.

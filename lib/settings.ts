@@ -42,7 +42,8 @@ export const settingsItem = storage.defineItem<Settings>('sync:settings', {
   version: 1,
 })
 export const glowUntilItem = storage.defineItem<number>('session:glowUntil', { fallback: 0 })
-export const pendingPrayerItem = storage.defineItem<PrayerName>('session:pendingPrayer')
+/** The toolbar icon last set, so setIcon only runs when the next prayer changes. */
+export const lastIconItem = storage.defineItem<PrayerName>('session:lastIcon')
 
 export const getSettings = () => settingsItem.getValue()
 export const watchSettings = (cb: (next: Settings, prev: Settings) => void) =>

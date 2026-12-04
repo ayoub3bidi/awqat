@@ -1,0 +1,171 @@
+import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest'
+import { fakeBrowser } from 'wxt/testing/fake-browser'
+import { computeNext } from '../lib/prayer'
+import { DEFAULTS, glowUntilItem, type Settings, settingsItem } from '../lib/settings'
+import { ensureTick, GLOW_MS, glow, glowColor, refresh, serial, toolbarState } from '../lib/toolbar'
+import { TUNIS } from './helpers'
+
+const HERE: Settings = { ...DEFAULTS, ...TUNIS, country: 'TN', label: 'Tunis' }
+// Tunis, 20 Nov 2026: Asr 14:47 local (13:47 UTC), Isha 18:37.
+const ASR = new Date('2026-11-20T13:47:00Z')
+const minsBefore = (min: number) => new Date(ASR.getTime() - min * 60_000)
+
+let setIcon: MockInstance
+beforeEach(() => {
+  fakeBrowser.reset()
+  setIcon = vi.spyOn(fakeBrowser.action, 'setIcon').mockResolvedValue(undefined)
+  fakeBrowser.i18n.getUILanguage = () => 'en-US'
+})
+afterEach(() => vi.useRealTimers())
+
+describe('toolbarState', () => {
+  it('asks for a location when none is set', () => {
+    expect(toolbarState(DEFAULTS, ASR, 'en-US')).toEqual({
+      kind: 'noLocation',
+      title: 'Awqat: set your location',
+    })
+  })
+
+  it('shows no badge outside the last 30 minutes, but the tooltip keeps the exact time', () => {
+    expect(computeNext(TUNIS, minsBefore(31)).time).toEqual(ASR)
+    expect(toolbarState(HERE, minsBefore(31), 'en')).toMatchObject({
+      text: '',
+      title: 'Asr at 14:47',
+    })
+    expect(toolbarState(HERE, minsBefore(30), 'en')).toMatchObject({ text: '30m' })
+    expect(toolbarState(HERE, minsBefore(1), 'en')).toMatchObject({ text: '1m' })
+  })
+
+  it('points at tomorrow’s Fajr after Isha', () => {
+    const state = toolbarState(HERE, new Date('2026-11-20T20:00:00Z'), 'en')
+    expect(state).toMatchObject({ kind: 'ok', next: { name: 'fajr' }, text: '' })
+  })
+
+  it('uses the chosen language, with Western digits', () => {
+    expect(toolbarState({ ...HERE, lang: 'ar' }, minsBefore(31), 'en').title).toBe(
+      'العصر على 14:47',
+    )
+    expect(toolbarState(HERE, minsBefore(31), 'fr-FR').title).toBe('Asr à 14:47')
+  })
+})
+
+describe('glowColor', () => {
+  it('blends green to amber and flips the text color at the midpoint', () => {
+    expect(glowColor(0)).toEqual({ bg: [15, 110, 86, 255], text: '#FFFFFF' })
+    expect(glowColor(1)).toEqual({ bg: [250, 199, 117, 255], text: '#412402' })
+  })
+})
+
+describe('refresh and alarms', () => {
+  it('shows "?" and creates the tick, but no prayer alarm, without a location', async () => {
+    await ensureTick()
+    await refresh(ASR)
+    expect(await fakeBrowser.action.getBadgeText({})).toBe('?')
+    expect((await fakeBrowser.alarms.get('tick'))?.periodInMinutes).toBe(1)
+    expect(await fakeBrowser.alarms.get('prayer')).toBeUndefined()
+  })
+
+  it('aligns the tick to the next minute boundary', async () => {
+    await ensureTick()
+    expect(((await fakeBrowser.alarms.get('tick'))?.scheduledTime ?? 1) % 60_000).toBe(0)
+  })
+
+  it('sets the badge, icon and prayer alarm once a location is set', async () => {
+    await settingsItem.setValue(HERE)
+    await refresh(minsBefore(30))
+    expect(await fakeBrowser.action.getBadgeText({})).toBe('30m')
+    expect(await fakeBrowser.action.getTitle({})).toBe('Asr at 14:47')
+    expect(setIcon).toHaveBeenCalledWith({
+      path: { 16: '/icon/next-asr-16.png', 32: '/icon/next-asr-32.png' },
+    })
+    expect((await fakeBrowser.alarms.get('prayer'))?.scheduledTime).toBe(ASR.getTime())
+  })
+
+  it('leaves an unchanged prayer alarm and icon alone', async () => {
+    await settingsItem.setValue(HERE)
+    await refresh(minsBefore(30))
+    const create = vi.spyOn(fakeBrowser.alarms, 'create')
+    await refresh(minsBefore(29))
+    expect(create).not.toHaveBeenCalled()
+    expect(setIcon).toHaveBeenCalledTimes(1)
+  })
+
+  it('moves the prayer alarm when an adjustment moves the prayer', async () => {
+    await settingsItem.setValue(HERE)
+    await refresh(minsBefore(30))
+    await settingsItem.setValue({ ...HERE, adjustments: { ...HERE.adjustments, asr: 5 } })
+    await refresh(minsBefore(29))
+    expect((await fakeBrowser.alarms.get('prayer'))?.scheduledTime).toBe(ASR.getTime() + 5 * 60_000)
+  })
+
+  it('does not touch the badge while the glow owns it', async () => {
+    await settingsItem.setValue(HERE)
+    await glowUntilItem.setValue(minsBefore(29).getTime() + 1)
+    await refresh(minsBefore(29))
+    expect(await fakeBrowser.action.getBadgeText({})).toBe('')
+  })
+})
+
+describe('glow', () => {
+  beforeEach(async () => {
+    await settingsItem.setValue(HERE)
+    vi.useFakeTimers({ now: ASR })
+  })
+
+  it('pulses the short name for 60 s, then hands the badge back', async () => {
+    const done = glow(ASR.getTime())
+    await vi.advanceTimersByTimeAsync(GLOW_MS / 2)
+    expect(await fakeBrowser.action.getBadgeText({})).toBe('Asr')
+    expect(await glowUntilItem.getValue()).toBe(ASR.getTime() + GLOW_MS)
+    await vi.advanceTimersByTimeAsync(GLOW_MS / 2 + 100)
+    await done
+    expect(await glowUntilItem.getValue()).toBe(0)
+    expect(await fakeBrowser.action.getBadgeTextColor({})).toBe('#FFFFFF')
+    // Next is Maghrib, hours away: the badge clears and the alarm moves on.
+    expect(await fakeBrowser.action.getBadgeText({})).toBe('')
+    expect((await fakeBrowser.alarms.get('prayer'))?.scheduledTime).toBe(
+      new Date('2026-11-20T16:07:00Z').getTime(),
+    )
+  })
+
+  it('uses the Arabic short name', async () => {
+    await settingsItem.setValue({ ...HERE, lang: 'ar' })
+    const done = glow(ASR.getTime())
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(await fakeBrowser.action.getBadgeText({})).toBe('عصر')
+    await vi.advanceTimersByTimeAsync(GLOW_MS)
+    await done
+  })
+
+  it('is skipped when muted', async () => {
+    await settingsItem.setValue({ ...HERE, glow: false })
+    await glow(ASR.getTime())
+    expect(await glowUntilItem.getValue()).toBe(0)
+  })
+
+  it('is skipped when the alarm fires more than 2 minutes late', async () => {
+    vi.setSystemTime(ASR.getTime() + 3 * 60_000)
+    await glow(ASR.getTime())
+    expect(await glowUntilItem.getValue()).toBe(0)
+  })
+
+  it.each([
+    ['tick first', ['tick', 'prayer']],
+    ['prayer first', ['prayer', 'tick']],
+  ])('keeps its label when the tick fires in the same minute (%s)', async (_, order) => {
+    const run = (name: string) =>
+      serial(() => (name === 'prayer' ? glow(ASR.getTime()) : refresh()))
+    const done = Promise.all(order.map(run))
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(await fakeBrowser.action.getBadgeText({})).toBe('Asr')
+    await vi.advanceTimersByTimeAsync(GLOW_MS)
+    await done
+    expect(await fakeBrowser.action.getBadgeText({})).toBe('')
+  })
+
+  it('is skipped when the prayer moved since the alarm was set', async () => {
+    await settingsItem.setValue({ ...HERE, adjustments: { ...HERE.adjustments, asr: 5 } })
+    await glow(ASR.getTime())
+    expect(await glowUntilItem.getValue()).toBe(0)
+  })
+})
