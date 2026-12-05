@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { computeNext, formatCountdown, type PrayerInput, todaysTimes } from '../lib/prayer'
+import {
+  computeNext,
+  countdownParts,
+  formatCountdown,
+  type PrayerInput,
+  todaysTimes,
+} from '../lib/prayer'
 import { hm, NO_ADJ, TUNIS, ymd } from './helpers'
 
 // Tunis is UTC+1 all year; 19 Nov 2026: Fajr 05:31, sunrise 07:01, Dhuhr 12:05, Isha 18:38.
@@ -128,4 +134,13 @@ describe('formatCountdown', () => {
     [600 * min, '10h'],
     [-5 * min, '0m'],
   ])('%i ms → %s', (ms, text) => expect(formatCountdown(ms)).toBe(text))
+})
+
+describe('countdownParts', () => {
+  const min = 60_000
+  it('rounds up to the minute like the badge, so popup and badge agree', () => {
+    expect(countdownParts(83 * min - 30_000)).toEqual({ h: 1, m: 23 })
+    expect(countdownParts(1)).toEqual({ h: 0, m: 1 })
+    expect(countdownParts(-1)).toEqual({ h: 0, m: 0 })
+  })
 })

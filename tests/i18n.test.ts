@@ -8,6 +8,12 @@ it('formats times with Western digits, in the location timezone, in every langua
   expect(formatTime(t, 'en', 'Africa/Tunis')).toBe('15:42')
 })
 
+it('shows Morocco on GMT even where the browser tzdata still says GMT+1', () => {
+  const t = new Date('2026-11-19T14:42:00Z')
+  expect(formatTime(t, 'en', 'Africa/Casablanca')).toBe('14:42')
+  expect(formatTime(t, 'ar', 'Africa/El_Aaiun')).toBe('14:42')
+})
+
 it('resolves auto from the browser language, else keeps the choice', () => {
   expect(resolveLang('auto', 'ar-TN')).toBe('ar')
   expect(resolveLang('auto', 'fr-CA')).toBe('fr')

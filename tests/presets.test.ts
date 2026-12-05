@@ -54,8 +54,8 @@ describe('Sakiet Sidi Youssef (36.2236, 8.3556)', () => {
 })
 
 // Ministry of Habous tables (habous.gov.ma/data/horaires-2026-11.js), published in GMT, which
-// is Morocco's legal time since 20 Sep 2026. Computed in UTC: Node's bundled tzdata (2025b)
-// still puts Africa/Casablanca on GMT+1. Columns: Fajr, Sunrise, Dhuhr, Asr, Maghrib, Isha.
+// is Morocco's legal time since 20 Sep 2026 (liveZone keeps Africa/Casablanca on GMT even with
+// Node's older bundled tzdata). Columns: Fajr, Sunrise, Dhuhr, Asr, Maghrib, Isha.
 const HABOUS_NOV_2026: Record<string, [number, number, Record<number, string[]>]> = {
   Rabat: [
     34.0209,
@@ -89,10 +89,10 @@ describe('Morocco preset', () => {
   const minutes = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3))
   for (const [city, [lat, lng, table]] of Object.entries(HABOUS_NOV_2026)) {
     it(`${city}: within 1 minute of the Habous table, 19–25 Nov 2026`, () => {
-      const s = { ...TUNIS, lat, lng, tz: 'UTC', method: 'Morocco' as const }
+      const s = { ...TUNIS, lat, lng, tz: 'Africa/Casablanca', method: 'Morocco' as const }
       for (const [day, expected] of Object.entries(table)) {
         const rows = todaysTimes(s, new Date(Date.UTC(2026, 10, Number(day), 12)))
-        const diffs = rows.map((r, i) => minutes(hm(r.time, 'UTC')) - minutes(expected[i] ?? ''))
+        const diffs = rows.map((r, i) => minutes(hm(r.time, s.tz)) - minutes(expected[i] ?? ''))
         for (const d of diffs)
           expect(Math.abs(d), `${city} ${day} Nov: ${diffs}`).toBeLessThanOrEqual(1)
       }

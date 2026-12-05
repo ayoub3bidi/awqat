@@ -1,7 +1,6 @@
 import type { MethodId } from '../presets'
 
 // Source of keys: fr.ts and ar.ts must match this shape (`satisfies Messages`).
-// Popup screen strings are added in phase 5, screen by screen, from the canvas.
 const en = {
   prayers: {
     fajr: 'Fajr',
@@ -15,7 +14,7 @@ const en = {
   short: { fajr: 'Fajr', dhuhr: 'Dhr', asr: 'Asr', maghrib: 'Mgh', isha: 'Isha' },
   tooltip: (prayer: string, time: string) => `${prayer} at ${time}`,
   noLocation: 'Awqat: set your location',
-  madhabs: { shafi: 'Standard (Shafi, Maliki, Hanbali)', hanafi: 'Hanafi' },
+  madhabs: { shafi: 'Standard', hanafi: 'Hanafi' },
   methods: {
     MuslimWorldLeague: 'Muslim World League',
     Tunisia: 'Tunisia (Ministry of Religious Affairs)',
@@ -33,6 +32,51 @@ const en = {
     MoonsightingCommittee: 'Moonsighting Committee',
     Karachi: 'Karachi (University of Islamic Sciences)',
   } satisfies Record<MethodId, string>,
+  popup: {
+    appName: 'Awqat',
+    settings: 'Settings',
+    back: 'Back to prayer times',
+    nextPrayer: 'Next prayer',
+    /** Hero label while the badge glows at prayer time. */
+    now: 'It’s time',
+    countdown: (h: number, m: number) => (h ? `${h}h ${String(m).padStart(2, '0')}m` : `${m}m`),
+    at: (time: string) => `at ${time}`,
+    onDevice: 'computed on your device',
+    myLocation: 'My location',
+    onboardTitle: 'Where do you pray?',
+    onboardBody:
+      'Awqat needs your location once to work out prayer times. It stays on this device.',
+    useMyLocation: 'Use my location',
+    locating: 'Finding your location…',
+    or: 'or',
+    searchCity: 'Search a city',
+    matchingCities: 'Matching cities',
+    searching: 'Searching…',
+    noResults: 'No city found',
+    searchError: 'Couldn’t search. Check your connection.',
+    geoErrors: {
+      denied: 'Location access is off. Search for your city instead.',
+      unavailable: 'Your location isn’t available. Search for your city instead.',
+      timeout: 'Finding your location took too long. Try again or search for your city.',
+    },
+    location: 'Location',
+    method: 'Calculation method',
+    methodHelp: 'Picked from your country. Change it if your mosque follows another.',
+    resetMethod: 'Reset to recommended',
+    asr: 'Asr time',
+    madhabHelp: 'Standard covers Maliki, Shafi’i and Hanbali.',
+    adjust: 'Adjust minutes',
+    earlier: (prayer: string) => `${prayer} one minute earlier`,
+    later: (prayer: string) => `${prayer} one minute later`,
+    glow: 'Glow at prayer time',
+    glowHelp: 'The badge pulses for one minute',
+    theme: 'Theme',
+    themes: { system: 'System', light: 'Light', dark: 'Dark' },
+    language: 'Language',
+    langAuto: (name: string) => `Same as browser (${name})`,
+    openSource: 'Open source on GitHub',
+    privacy: 'Privacy',
+  },
 }
 
 export type Messages = typeof en

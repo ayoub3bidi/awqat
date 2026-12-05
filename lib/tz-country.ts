@@ -94,3 +94,10 @@ for (const z of CA) ZONES[`America/${z}`] = 'CA'
 export function countryFromTimezone(tz: string): string | undefined {
   return ZONES[tz]
 }
+
+/**
+ * The zone to hand to Intl. Morocco is on GMT all year since 20 Sep 2026 (decree 2.26.530), but
+ * browsers with older tzdata (Firefox 157, Node 24) still apply GMT+1 to its zones.
+ */
+export const liveZone = (tz: string) =>
+  tz === 'Africa/Casablanca' || tz === 'Africa/El_Aaiun' ? 'UTC' : tz

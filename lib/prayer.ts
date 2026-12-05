@@ -1,5 +1,6 @@
 import { Coordinates, HighLatitudeRule, Madhab, Prayer, PrayerTimes } from 'adhan'
 import { type Madhab as MadhabId, type MethodId, paramsFor } from './presets'
+import { liveZone } from './tz-country'
 
 export type PrayerName = 'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha'
 export const PRAYERS: PrayerName[] = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']
@@ -24,7 +25,7 @@ export type TimeRow = { name: PrayerName | 'sunrise'; time: Date; past: boolean;
 export function dayIn(tz: string, now: Date, plusDays = 0): Date {
   const p = Object.fromEntries(
     new Intl.DateTimeFormat('en-US', {
-      timeZone: tz,
+      timeZone: liveZone(tz),
       year: 'numeric',
       month: 'numeric',
       day: 'numeric',
@@ -67,10 +68,16 @@ export function todaysTimes(s: PrayerInput, now: Date): TimeRow[] {
   })
 }
 
+/** Whole hours and minutes left, minutes rounded up: the badge and the popup share this rule. */
+export function countdownParts(ms: number): { h: number; m: number } {
+  const total = Math.max(0, Math.ceil(ms / 60_000))
+  return { h: Math.floor(total / 60), m: total % 60 }
+}
+
 /** Badge countdown, at most 4 characters: `23m`, `1h23`, `10h`. */
 export function formatCountdown(ms: number): string {
-  const m = Math.max(0, Math.ceil(ms / 60_000))
-  if (m >= 600) return `${Math.floor(m / 60)}h`
-  if (m >= 60) return `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}`
+  const { h, m } = countdownParts(ms)
+  if (h >= 10) return `${h}h`
+  if (h >= 1) return `${h}h${String(m).padStart(2, '0')}`
   return `${m}m`
 }
