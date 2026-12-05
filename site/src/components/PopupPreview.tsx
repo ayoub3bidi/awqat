@@ -20,6 +20,8 @@ function withNums(text: string, ar: boolean) {
 
 const TIMES = ['05:38', '12:12', '14:56', '17:16', '18:46']
 const NEXT = 2 // Asr
+/** The popup's live clock (formatClock in lib/prayer.ts), 23 min before Asr like the badge. */
+const COUNTDOWN = '−00:23:41'
 
 export function PopupPreview({ lang }: { lang: Lang }) {
   const t = messages[lang]
@@ -81,9 +83,14 @@ export function PopupPreview({ lang }: { lang: Lang }) {
       <div className="flex items-center justify-between ps-5 pe-4 pt-3.5 pb-1.5">
         <div className="flex items-center gap-2.5">
           <ArchIcon size={28} next={2} />
-          <span className={`font-semibold ${ar ? 'text-[17px]' : 'text-base tracking-[-0.01em]'}`}>
-            {t.brand}
-          </span>
+          <div className="flex flex-col">
+            <span
+              className={`font-semibold ${ar ? 'text-[17px]' : 'text-base tracking-[-0.01em]'}`}
+            >
+              {t.brand}
+            </span>
+            <span className="text-xs text-muted">{withNums(p.hijri, ar)}</span>
+          </div>
         </div>
         <span
           role="img"
@@ -114,13 +121,11 @@ export function PopupPreview({ lang }: { lang: Lang }) {
             {t.prayers[NEXT]}
           </span>
           <span
-            className={
-              ar
-                ? 'text-[22px] font-semibold sm:text-[30px] whitespace-nowrap'
-                : 'text-[26px] font-semibold sm:text-[34px] whitespace-nowrap tracking-[-0.02em] tabular-nums'
-            }
+            className={`font-semibold whitespace-nowrap ${ar ? 'text-[22px] sm:text-[30px]' : 'text-[22px] sm:text-[34px] tracking-[-0.02em]'}`}
           >
-            {withNums(p.countdown, ar)}
+            <span dir="ltr" className="font-num tabular-nums">
+              {COUNTDOWN}
+            </span>
           </span>
         </div>
         <span className="text-[13px] text-hero-sub">{withNums(p.at, ar)}</span>

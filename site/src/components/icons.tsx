@@ -8,12 +8,13 @@ const CENTERED: [number, number][] = [
   [44, 31],
   [45, 48],
 ]
+/** The toolbar icon's arch, as scripts/icons.ts draws it: keep the two in step. */
 const RAISED: [number, number][] = [
-  [13, 34],
-  [17, 19],
-  [32, 11],
-  [47, 19],
-  [51, 34],
+  [12, 50],
+  [16, 27],
+  [32, 12],
+  [48, 27],
+  [52, 50],
 ]
 
 type ArchProps = {
@@ -77,6 +78,8 @@ export function Brand({ d, size }: { d: string; size: number }) {
 const FEATURE_PATHS: Record<FeatureIcon, string> = {
   toolbar: 'M3 5h18v14H3zM3 9h18M16 13h2',
   glow: 'M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',
+  adhan: 'M12 3v2M7 21V11a5 5 0 0 1 10 0v10M4 21h16M12 14v3',
+  calendar: 'M4 6h16v15H4zM4 10h16M8 3v4M16 3v4',
   pin: 'M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',
   lang: 'M4 5h10M9 3v2M6 5c1 4 4 7 7 8M12 5c-1 4-4 7-7 8M13 21l4-9 4 9M14.5 18h5',
   theme: 'M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z',

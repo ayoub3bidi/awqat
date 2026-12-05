@@ -18,10 +18,9 @@ const en: Messages = {
   },
   heroTitle: 'The next prayer, one glance away.',
   heroSub:
-    'Awqat puts a countdown to the next prayer in your browser toolbar and glows softly when it’s time. No dashboard, no ads, no account.',
+    'Awqat puts a countdown to the next prayer in your browser toolbar, then glows softly and lets you know when it’s time. No dashboard, no ads, no account.',
   heroMeta: 'Free · Open source',
-  heroImgLabel:
-    'Browser toolbar with the Awqat badge showing 1h23 and the popup listing today’s prayer times',
+  heroImgLabel: 'Browser toolbar with the Awqat icon and the popup listing today’s prayer times',
   storyKicker: 'The icon',
   storyTitle: 'Five dots. Five prayers. One mihrab.',
   storyBody:
@@ -33,12 +32,22 @@ const en: Messages = {
     {
       icon: 'toolbar',
       title: 'Lives in your toolbar',
-      body: 'A badge counts down to the next prayer, minute by minute. Hover it for the exact time.',
+      body: 'In the last half hour before each prayer, a badge counts down the minutes. Pick 15 min, 1 h or always instead. Hover it for the exact time.',
     },
     {
       icon: 'glow',
-      title: 'Glows when it’s time',
-      body: 'The badge pulses for one minute at each prayer. Turn it off if you prefer quiet.',
+      title: 'Glows and notifies when it’s time',
+      body: 'At each prayer the badge pulses for one minute and a notification appears. Turn either off if you prefer quiet.',
+    },
+    {
+      icon: 'adhan',
+      title: 'The adhan on your page',
+      body: 'Optional, and off by default. At prayer time the page dims and the adhan, its du’a and a hadith appear line by line, silently, for a minute. Esc closes it.',
+    },
+    {
+      icon: 'calendar',
+      title: 'Hijri date and Jumu’ah',
+      body: 'The popup shows today’s Hijri date, which you can shift by a day or two to match your country’s moon sighting. On Fridays, Dhuhr is named Jumu’ah.',
     },
     {
       icon: 'pin',
@@ -58,7 +67,7 @@ const en: Messages = {
     {
       icon: 'shield',
       title: 'Private by design',
-      body: 'No account, no analytics, no ads. Your location stays in your browser.',
+      body: 'No account, no analytics, no ads. Prayer times are computed on your device.',
     },
   ],
   privTitle: 'What leaves your device',
@@ -76,12 +85,12 @@ const en: Messages = {
   footCopy: '© 2026 Awqat',
   popup: {
     settings: 'Settings',
+    hijri: 'Jumada II 25, 1448 AH',
     location: 'El Kef, Tunisia',
     next: 'Next prayer',
-    countdown: '1h 23m',
     at: 'at 14:56',
     sunrise: 'Sunrise',
-    footer: 'Tunisian Ministry method · computed on your device',
+    footer: 'Tunisia · computed on your device',
   },
 }
 

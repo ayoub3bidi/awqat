@@ -3,7 +3,15 @@ export type Page = 'home' | 'privacy'
 
 export const langs: Lang[] = ['en', 'fr', 'ar']
 
-export type FeatureIcon = 'toolbar' | 'glow' | 'pin' | 'lang' | 'theme' | 'shield'
+export type FeatureIcon =
+  | 'toolbar'
+  | 'glow'
+  | 'adhan'
+  | 'calendar'
+  | 'pin'
+  | 'lang'
+  | 'theme'
+  | 'shield'
 
 export type Messages = {
   brand: string
@@ -39,9 +47,10 @@ export type Messages = {
   footCopy: string
   popup: {
     settings: string
+    /** Today's Hijri date, as the popup header shows it under the name. */
+    hijri: string
     location: string
     next: string
-    countdown: string
     at: string
     sunrise: string
     footer: string

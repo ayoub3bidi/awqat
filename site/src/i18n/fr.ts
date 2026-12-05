@@ -22,10 +22,10 @@ const fr: Messages = {
   },
   heroTitle: 'La prochaine prière, d’un coup d’œil.',
   heroSub:
-    'Awqat affiche un compte à rebours jusqu’à la prochaine prière dans la barre d’outils de votre navigateur, et s’illumine doucement quand l’heure arrive. Pas de tableau de bord, pas de pub, pas de compte.',
+    'Awqat affiche un compte à rebours jusqu’à la prochaine prière dans la barre d’outils de votre navigateur, puis s’illumine doucement et vous prévient quand l’heure arrive. Pas de tableau de bord, pas de pub, pas de compte.',
   heroMeta: 'Gratuit · Open source',
   heroImgLabel:
-    'Barre d’outils du navigateur avec le badge Awqat affichant 1h23 et la fenêtre listant les horaires de prière du jour',
+    'Barre d’outils du navigateur avec l’icône Awqat et la fenêtre listant les horaires de prière du jour',
   storyKicker: 'L’icône',
   storyTitle: 'Cinq points. Cinq prières. Un mihrab.',
   storyBody:
@@ -37,12 +37,22 @@ const fr: Messages = {
     {
       icon: 'toolbar',
       title: 'Dans votre barre d’outils',
-      body: 'Un badge décompte le temps jusqu’à la prochaine prière, minute par minute. Survolez-le pour voir l’heure exacte.',
+      body: 'Dans la dernière demi-heure avant chaque prière, un badge décompte les minutes. Choisissez plutôt 15 min, 1 h ou en permanence. Survolez-le pour voir l’heure exacte.',
     },
     {
       icon: 'glow',
-      title: 'S’illumine à l’heure',
-      body: 'Le badge pulse pendant une minute à chaque prière. Vous pouvez le couper si vous préférez le calme.',
+      title: 'S’illumine et vous prévient',
+      body: 'À chaque prière, le badge pulse pendant une minute et une notification s’affiche. Vous pouvez couper l’un ou l’autre si vous préférez le calme.',
+    },
+    {
+      icon: 'adhan',
+      title: 'L’adhan sur votre page',
+      body: 'Facultatif, et désactivé par défaut. À l’heure de la prière, la page s’assombrit et l’adhan, son invocation et un hadith s’affichent ligne par ligne, sans son, pendant une minute. Échap le ferme.',
+    },
+    {
+      icon: 'calendar',
+      title: 'Date hégirienne et Joumou’a',
+      body: 'La fenêtre affiche la date hégirienne du jour, que vous pouvez décaler d’un ou deux jours pour suivre l’observation du croissant dans votre pays. Le vendredi, Dhuhr devient Joumou’a.',
     },
     {
       icon: 'pin',
@@ -62,7 +72,7 @@ const fr: Messages = {
     {
       icon: 'shield',
       title: 'Respecte votre vie privée',
-      body: 'Pas de compte, pas de statistiques, pas de pub. Votre position reste dans votre navigateur.',
+      body: 'Pas de compte, pas de statistiques, pas de pub. Les horaires sont calculés sur votre appareil.',
     },
   ],
   privTitle: 'Ce qui quitte votre appareil',
@@ -81,12 +91,12 @@ const fr: Messages = {
   footCopy: '© 2026 Awqat',
   popup: {
     settings: 'Réglages',
+    hijri: '25 joumada ath-thania 1448 AH',
     location: 'Le Kef, Tunisie',
     next: 'Prochaine prière',
-    countdown: '1h 23min',
     at: 'à 14:56',
     sunrise: 'Lever du soleil',
-    footer: 'Méthode tunisienne · calculé sur votre appareil',
+    footer: 'Tunisie · calculé sur votre appareil',
   },
 }
 

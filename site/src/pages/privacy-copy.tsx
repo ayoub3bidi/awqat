@@ -58,6 +58,7 @@ export const privacyCopy: Record<Lang, PrivacyCopy> = {
     storesItems: [
       'Your location: latitude, longitude, city name, country and time zone.',
       'Your settings: calculation method, Asr time, minute adjustments, Hijri date adjustment, glow, notifications, adhan on the page, badge countdown, theme and language.',
+      'On this device only, not synced: whether you closed the “pin Awqat” hint, and the badge state while it glows.',
     ],
     storesSync:
       'Awqat uses the browser’s sync storage. If you’re signed in to Chrome or Firefox with sync turned on, your browser copies these settings to your other devices through your Google or Mozilla account. That copy is handled by your browser. Awqat never sees it.',
@@ -116,6 +117,7 @@ export const privacyCopy: Record<Lang, PrivacyCopy> = {
     storesItems: [
       `Votre position${nb}: latitude, longitude, nom de la ville, pays et fuseau horaire.`,
       `Vos réglages${nb}: méthode de calcul, heure d’Asr, ajustements en minutes, ajustement de la date hégirienne, illumination, notifications, adhan sur la page, compte à rebours du badge, thème et langue.`,
+      `Sur cet appareil uniquement, sans synchronisation${nb}: si vous avez fermé le conseil «${nb}épingler Awqat${nb}», et l’état du badge pendant qu’il s’illumine.`,
     ],
     storesSync:
       'Awqat utilise le stockage synchronisé du navigateur. Si vous êtes connecté à Chrome ou Firefox avec la synchronisation activée, votre navigateur copie ces réglages sur vos autres appareils via votre compte Google ou Mozilla. Cette copie est gérée par votre navigateur. Awqat n’y a jamais accès.',
@@ -177,6 +179,7 @@ export const privacyCopy: Record<Lang, PrivacyCopy> = {
     storesItems: [
       'موقعك: خط العرض، خط الطول، اسم المدينة، البلد والمنطقة الزمنية.',
       'إعداداتك: طريقة الحساب، وقت العصر، تعديلات الدقائق، تعديل التاريخ الهجري، التوهّج، الإشعارات، الأذان على الصفحة، العدّ التنازلي في الشارة، المظهر واللغة.',
+      'على هذا الجهاز فقط، دون مزامنة: هل أغلقت تلميح «ثبّت أوقات»، وحالة الشارة أثناء توهّجها.',
     ],
     storesSync:
       'يستعمل «أوقات» التخزين المتزامن في المتصفح. إن كنت مسجّلًا الدخول في Chrome أو Firefox مع تفعيل المزامنة، ينسخ متصفحك هذه الإعدادات إلى أجهزتك الأخرى عبر حسابك في Google أو Mozilla. يتولّى متصفحك هذه النسخة، ولا يطّلع عليها «أوقات» أبدًا.',

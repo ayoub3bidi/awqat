@@ -21,12 +21,7 @@ function BrowserFrame({ lang }: { lang: Lang }) {
           <span className="size-2.5 rounded-full bg-field" />
         </span>
         <span className="h-7 flex-1 rounded-[14px] bg-omni" />
-        <span className="relative size-6">
-          <ArchIcon size={24} next={2} raised />
-          <span className="absolute -right-2.5 -bottom-1.5 h-3.5 rounded-[7px] bg-hero px-1 font-num text-[9px] leading-3.5 font-semibold text-white">
-            1h23
-          </span>
-        </span>
+        <ArchIcon size={24} next={2} raised />
       </div>
       <div className="flex justify-end px-4 pt-2.5 pb-6">
         <div className="min-w-0 overflow-hidden rounded-xl border border-line">
