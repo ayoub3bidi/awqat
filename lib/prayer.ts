@@ -121,6 +121,13 @@ export function countdownParts(ms: number): { h: number; m: number } {
   return { h: Math.floor(total / 60), m: total % 60 }
 }
 
+/** Popup's live countdown, `−01:35:12`; seconds round up so it reads 00:00:00 exactly at prayer time. */
+export function formatClock(ms: number): string {
+  const total = Math.max(0, Math.ceil(ms / 1000))
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `−${pad(Math.floor(total / 3600))}:${pad(Math.floor(total / 60) % 60)}:${pad(total % 60)}`
+}
+
 /** Badge countdown, at most 4 characters: `23m`, `1h23`, `10h`. */
 export function formatCountdown(ms: number): string {
   const { h, m } = countdownParts(ms)

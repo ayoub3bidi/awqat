@@ -40,7 +40,6 @@ const ar = {
     back: 'العودة إلى مواقيت الصلاة',
     nextPrayer: 'الصلاة القادمة',
     now: 'حان الوقت',
-    countdown: (h: number, m: number) => (h ? `بعد ${h} س ${m} د` : `بعد ${m} د`),
     at: (time: string) => `على الساعة ${time}`,
     onDevice: 'تُحسب الأوقات على جهازك',
     myLocation: 'موقعي',

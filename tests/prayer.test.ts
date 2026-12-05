@@ -4,6 +4,7 @@ import {
   computeNext,
   countdownParts,
   dayIn,
+  formatClock,
   formatCountdown,
   hijriDay,
   isJumuah,
@@ -147,6 +148,16 @@ describe('countdownParts', () => {
     expect(countdownParts(1)).toEqual({ h: 0, m: 1 })
     expect(countdownParts(-1)).toEqual({ h: 0, m: 0 })
   })
+})
+
+describe('formatClock', () => {
+  it.each([
+    [(1 * 3600 + 35 * 60 + 12) * 1000, '−01:35:12'],
+    [500, '−00:00:01'],
+    [0, '−00:00:00'],
+    [-5000, '−00:00:00'],
+    [23 * 3600 * 1000, '−23:00:00'],
+  ])('%i ms → %s', (ms, text) => expect(formatClock(ms)).toBe(text))
 })
 
 describe('polar night (Tromsø, 5 Dec 2026: no sunrise, no Maghrib)', () => {

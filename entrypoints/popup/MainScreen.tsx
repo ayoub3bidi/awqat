@@ -4,7 +4,7 @@ import { formatHijri, formatTime, type Lang, messages } from '../../lib/i18n'
 import { placeLabel } from '../../lib/location'
 import {
   computeNext,
-  countdownParts,
+  formatClock,
   hijriDay,
   nameKey,
   PRAYERS,
@@ -59,7 +59,6 @@ export function Main({ s, at, lang, focusGear, onSettings }: Props) {
   const current = rows.findLast((r) => r.past && r.name !== 'sunrise')
   const glowing = now.getTime() < glowUntil && current
   const hero = glowing ? { name: current.name, time: current.time } : next
-  const { h, m } = countdownParts((next?.time.getTime() ?? 0) - now.getTime())
   const time = (d: Date) => formatTime(d, lang, s.tz)
   const label = (r: { name: (typeof rows)[number]['name']; time: Date }) =>
     t.prayers[nameKey(r.name, r.time, s.tz)]
@@ -137,7 +136,9 @@ export function Main({ s, at, lang, focusGear, onSettings }: Props) {
               aria-hidden={glowing ? true : undefined}
               className={`font-semibold whitespace-nowrap ${glowing ? 'invisible' : ''} ${ar ? 'text-[30px]' : 'text-[34px] tracking-[-0.02em]'}`}
             >
-              <Nums text={p.countdown(h, m)} />
+              <span dir="ltr" className="font-num tabular-nums">
+                {formatClock((next?.time.getTime() ?? 0) - now.getTime())}
+              </span>
             </span>
           </div>
           <span className="text-[13px] text-hero-sub">

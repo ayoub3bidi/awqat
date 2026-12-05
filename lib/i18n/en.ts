@@ -43,7 +43,6 @@ const en = {
     nextPrayer: 'Next prayer',
     /** Hero label while the badge glows at prayer time. */
     now: 'It’s time',
-    countdown: (h: number, m: number) => (h ? `${h}h ${String(m).padStart(2, '0')}m` : `${m}m`),
     at: (time: string) => `at ${time}`,
     onDevice: 'computed on your device',
     myLocation: 'My location',

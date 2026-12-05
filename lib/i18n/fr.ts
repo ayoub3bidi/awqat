@@ -40,7 +40,6 @@ const fr = {
     back: 'Retour aux heures de prière',
     nextPrayer: 'Prochaine prière',
     now: 'C’est l’heure',
-    countdown: (h: number, m: number) => (h ? `${h}h ${String(m).padStart(2, '0')}min` : `${m}min`),
     at: (time: string) => `à ${time}`,
     onDevice: 'calculé sur votre appareil',
     myLocation: 'Ma position',
