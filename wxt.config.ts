@@ -8,7 +8,7 @@ export default defineConfig({
     name: '__MSG_extName__',
     description: '__MSG_extDescription__',
     default_locale: 'en',
-    permissions: ['storage', 'alarms', 'geolocation'],
+    permissions: ['storage', 'alarms', 'geolocation', 'notifications'],
     icons: { 48: 'icon/48.png', 128: 'icon/128.png' },
     action: { default_icon: { 16: 'icon/next-fajr-16.png', 32: 'icon/next-fajr-32.png' } },
     ...(browser === 'firefox' && {

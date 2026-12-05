@@ -44,7 +44,9 @@ for (const size of [48, 128]) write(`${size}.png`, size, svg(CENTERED, 4, 4))
 for (const [i, prayer] of PRAYERS.entries()) {
   write(`next-${prayer}-32.png`, 32, svg(RAISED, 5, 7, i))
   write(`next-${prayer}-16.png`, 16, svg(RAISED, 6, 7.5, i))
+  // Notification icon: the app icon's arch with the prayer's dot lit, as in the popup header.
+  write(`prayer-${prayer}-128.png`, 128, svg(CENTERED, 4, 6, i))
 }
 
 const count = readdirSync(OUT).filter((f) => f.endsWith('.png')).length
-if (count !== 12) throw new Error(`Expected 12 icons in ${OUT}, found ${count}`)
+if (count !== 17) throw new Error(`Expected 17 icons in ${OUT}, found ${count}`)

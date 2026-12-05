@@ -1,9 +1,17 @@
 import { useEffect, useRef } from 'react'
 import { browser } from 'wxt/browser'
 import { LANG_NAMES, type Lang, messages, resolveLang } from '../../lib/i18n'
+import { placeLabel } from '../../lib/location'
 import { PRAYERS } from '../../lib/prayer'
 import { METHOD_IDS, type MethodId, presetFor } from '../../lib/presets'
-import { MAX_ADJUSTMENT, type Settings, updateSettings } from '../../lib/settings'
+import {
+  BADGE_WINDOWS,
+  type BadgeWindow,
+  MAX_ADJUSTMENT,
+  MAX_HIJRI_OFFSET,
+  type Settings,
+  updateSettings,
+} from '../../lib/settings'
 import { LocationPicker } from './LocationPicker'
 import { fieldClass, PATHS, Segmented, Stepper, Stroke, sectionLabel } from './ui'
 
@@ -48,7 +56,7 @@ export function SettingsScreen({ s, lang, uiLang, onBack }: Props) {
               <Stroke d={PATHS.mapPin} size={16} className="shrink-0 text-accent">
                 <circle cx="12" cy="9.5" r="2.5" />
               </Stroke>
-              <span>{s.label}</span>
+              <span>{placeLabel(s, lang)}</span>
             </div>
             <LocationPicker lang={lang} primary={false} />
           </section>
@@ -122,6 +130,32 @@ export function SettingsScreen({ s, lang, uiLang, onBack }: Props) {
             ))}
           </section>
 
+          <section className="flex flex-col gap-1">
+            <Stepper
+              label={p.hijri}
+              value={s.hijriOffset}
+              min={-MAX_HIJRI_OFFSET}
+              max={MAX_HIJRI_OFFSET}
+              earlier={p.hijriEarlier}
+              later={p.hijriLater}
+              onChange={(hijriOffset) => updateSettings({ hijriOffset })}
+            />
+            <span className="text-xs text-muted">{p.hijriHelp}</span>
+          </section>
+
+          <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-[15px]">
+            <span className="flex flex-col gap-0.5">
+              <span>{p.notify}</span>
+              <span className="text-xs text-muted">{p.notifyHelp}</span>
+            </span>
+            <input
+              type="checkbox"
+              checked={s.notify}
+              onChange={(e) => updateSettings({ notify: e.target.checked })}
+              className="m-0 size-5 shrink-0 accent-[#0F6E56]"
+            />
+          </label>
+
           <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-[15px]">
             <span className="flex flex-col gap-0.5">
               <span>{p.glow}</span>
@@ -131,9 +165,21 @@ export function SettingsScreen({ s, lang, uiLang, onBack }: Props) {
               type="checkbox"
               checked={s.glow}
               onChange={(e) => updateSettings({ glow: e.target.checked })}
-              className="m-0 size-5 accent-[#0F6E56]"
+              className="m-0 size-5 shrink-0 accent-[#0F6E56]"
             />
           </label>
+
+          <Segmented
+            legend={p.badgeWindow}
+            name="badgeWindow"
+            value={String(s.badgeWindow)}
+            options={BADGE_WINDOWS.map((w) => [String(w), p.badgeWindows[w]])}
+            onChange={(v) =>
+              updateSettings({ badgeWindow: (v === 'always' ? v : Number(v)) as BadgeWindow })
+            }
+          >
+            <span className="text-xs text-muted">{p.badgeWindowHelp}</span>
+          </Segmented>
 
           <Segmented
             legend={p.theme}

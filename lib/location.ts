@@ -3,7 +3,10 @@ import type { Settings } from './settings'
 import { countryFromTimezone } from './tz-country'
 
 /** The part of Settings a location sets. */
-export type Place = Pick<Settings, 'tz' | 'label' | 'country'> & { lat: number; lng: number }
+export type Place = Pick<Settings, 'tz' | 'label' | 'city' | 'country'> & {
+  lat: number
+  lng: number
+}
 /** A city search result: `name` and `detail` are the two lines of a result row. */
 export type City = Place & { name: string; detail: string }
 export type GeoError = 'denied' | 'unavailable' | 'timeout'
@@ -55,13 +58,14 @@ export async function detectLocation(lang: Lang): Promise<Place> {
         lng,
         tz,
         label: join(lang, city, d.countryName),
+        city,
         country: d.countryCode || fallback,
       }
     }
   } catch (e) {
     console.warn('Reverse geocoding failed', e)
   }
-  return { lat, lng, tz, label: messages[lang].popup.myLocation, country: fallback }
+  return { lat, lng, tz, label: messages[lang].popup.myLocation, city: '', country: fallback }
 }
 
 type Search = {
@@ -93,6 +97,7 @@ export async function searchCities(q: string, lang: Lang, signal?: AbortSignal):
             tz: r.timezone,
             country: r.country_code ?? null,
             label: join(lang, r.name, r.country),
+            city: r.name,
             name: r.name,
             detail: join(lang, r.admin1, r.country),
           },
@@ -100,3 +105,23 @@ export async function searchCities(q: string, lang: Lang, signal?: AbortSignal):
       : [],
   )
 }
+
+/**
+ * The place name in the current language: the city as it was found, then the country named by
+ * the browser in `lang`. Without a city it is "My location", or the saved label for settings
+ * from before `city` existed.
+ */
+export function placeLabel(s: Pick<Settings, 'label' | 'city' | 'country'>, lang: Lang): string {
+  if (!s.city)
+    return s.label === '' || isMyLocation(s.label) ? messages[lang].popup.myLocation : s.label
+  let country: string | undefined
+  try {
+    country = s.country
+      ? new Intl.DisplayNames([lang], { type: 'region' }).of(s.country)
+      : undefined
+  } catch {} // not a region code Intl knows
+  return join(lang, s.city, country)
+}
+
+const isMyLocation = (label: string) =>
+  Object.values(messages).some((m) => m.popup.myLocation === label)

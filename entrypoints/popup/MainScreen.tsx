@@ -1,13 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
-import { formatTime, type Lang, messages } from '../../lib/i18n'
+import { browser } from 'wxt/browser'
+import { formatHijri, formatTime, type Lang, messages } from '../../lib/i18n'
+import { placeLabel } from '../../lib/location'
 import {
   computeNext,
   countdownParts,
+  hijriDay,
+  nameKey,
   PRAYERS,
   type PrayerInput,
   todaysTimes,
 } from '../../lib/prayer'
-import { glowUntilItem, type Settings } from '../../lib/settings'
+import { glowUntilItem, pinHintDismissedItem, type Settings } from '../../lib/settings'
 import { ArchIcon, Nums, PATHS, Stroke } from './ui'
 
 type Props = {
@@ -26,6 +30,15 @@ export function Main({ s, at, lang, focusGear, onSettings }: Props) {
   const [now, setNow] = useState(() => new Date())
   const [glowUntil, setGlowUntil] = useState(0)
   const gear = useRef<HTMLButtonElement>(null)
+  const [pinHint, setPinHint] = useState(false)
+
+  // Chrome and Firefox hide new extensions in the Extensions menu: unpinned, the badge is unseen.
+  useEffect(() => {
+    Promise.all([
+      pinHintDismissedItem.getValue(),
+      browser.action.getUserSettings?.().catch(() => undefined),
+    ]).then(([dismissed, user]) => setPinHint(!dismissed && user?.isOnToolbar !== true))
+  }, [])
 
   useEffect(() => {
     if (focusGear) gear.current?.focus()
@@ -46,17 +59,27 @@ export function Main({ s, at, lang, focusGear, onSettings }: Props) {
   const current = rows.findLast((r) => r.past && r.name !== 'sunrise')
   const glowing = now.getTime() < glowUntil && current
   const hero = glowing ? { name: current.name, time: current.time } : next
-  const { h, m } = countdownParts(next.time.getTime() - now.getTime())
+  const { h, m } = countdownParts((next?.time.getTime() ?? 0) - now.getTime())
   const time = (d: Date) => formatTime(d, lang, s.tz)
+  const label = (r: { name: (typeof rows)[number]['name']; time: Date }) =>
+    t.prayers[nameKey(r.name, r.time, s.tz)]
 
   return (
-    <main className="flex h-full flex-col">
+    <main className="flex h-full flex-col overflow-y-auto [scrollbar-width:thin]">
       <header className="flex items-center justify-between ps-5 pe-4 pt-3.5 pb-1.5">
         <div className="flex items-center gap-2.5">
-          <ArchIcon size={28} next={PRAYERS.indexOf(next.name)} />
-          <h1 className={`font-semibold ${ar ? 'text-[17px]' : 'text-base tracking-[-0.01em]'}`}>
-            {p.appName}
-          </h1>
+          <ArchIcon size={28} next={next ? PRAYERS.indexOf(next.name) : -1} />
+          {/* The Hijri date sits under the name: the gear sets the row height, so it costs no space. */}
+          <div className="flex flex-col">
+            <h1 className={`font-semibold ${ar ? 'text-[17px]' : 'text-base tracking-[-0.01em]'}`}>
+              {p.appName}
+            </h1>
+            <span className="text-xs text-muted">
+              <Nums
+                text={formatHijri(hijriDay({ ...at, hijriOffset: s.hijriOffset }, now), lang)}
+              />
+            </span>
+          </div>
         </div>
         <button
           ref={gear}
@@ -75,34 +98,57 @@ export function Main({ s, at, lang, focusGear, onSettings }: Props) {
         <Stroke d={PATHS.mapPin} size={14}>
           <circle cx="12" cy="9.5" r="2.5" />
         </Stroke>
-        <span className="truncate">{s.label}</span>
+        <span className="truncate">{placeLabel(s, lang)}</span>
       </div>
 
-      <section
-        aria-label={glowing ? p.now : p.nextPrayer}
-        className="mx-4 flex flex-col gap-1 rounded-2xl bg-hero px-5 py-[18px] text-white"
-      >
-        <span
-          className={`text-hero-sub ${ar ? 'text-[13px]' : 'text-xs tracking-[0.06em] uppercase'}`}
-        >
-          {glowing ? p.now : p.nextPrayer}
-        </span>
-        <div className="flex items-baseline justify-between gap-3">
-          <span className={`font-semibold ${ar ? 'text-[28px]' : 'text-[26px]'}`}>
-            {t.prayers[hero.name]}
-          </span>
-          {/* Kept, invisible, during the glow so the card keeps its height and the list doesn't jump. */}
-          <span
-            aria-hidden={glowing ? true : undefined}
-            className={`font-semibold whitespace-nowrap ${glowing ? 'invisible' : ''} ${ar ? 'text-[30px]' : 'text-[34px] tracking-[-0.02em]'}`}
+      {pinHint && (
+        <div className="mx-4 mb-3 flex items-start gap-2 rounded-xl border border-line px-3 py-2 text-xs text-muted">
+          <p className="flex-1 leading-normal">{p.pinHint}</p>
+          <button
+            type="button"
+            aria-label={p.dismiss}
+            onClick={() => {
+              setPinHint(false)
+              pinHintDismissedItem.setValue(true)
+            }}
+            className="-m-1 flex size-7 shrink-0 items-center justify-center rounded-md hover:text-ink"
           >
-            <Nums text={p.countdown(h, m)} />
-          </span>
+            ✕
+          </button>
         </div>
-        <span className="text-[13px] text-hero-sub">
-          <Nums text={p.at(time(hero.time))} />
-        </span>
-      </section>
+      )}
+
+      {hero ? (
+        <section
+          aria-label={glowing ? p.now : p.nextPrayer}
+          className="mx-4 flex flex-col gap-1 rounded-2xl bg-hero px-5 py-[18px] text-white"
+        >
+          <span
+            className={`text-hero-sub ${ar ? 'text-[13px]' : 'text-xs tracking-[0.06em] uppercase'}`}
+          >
+            {glowing ? p.now : p.nextPrayer}
+          </span>
+          <div className="flex items-baseline justify-between gap-3">
+            <span className={`font-semibold ${ar ? 'text-[28px]' : 'text-[26px]'}`}>
+              {label(hero)}
+            </span>
+            {/* Kept, invisible, during the glow so the card keeps its height and the list doesn't jump. */}
+            <span
+              aria-hidden={glowing ? true : undefined}
+              className={`font-semibold whitespace-nowrap ${glowing ? 'invisible' : ''} ${ar ? 'text-[30px]' : 'text-[34px] tracking-[-0.02em]'}`}
+            >
+              <Nums text={p.countdown(h, m)} />
+            </span>
+          </div>
+          <span className="text-[13px] text-hero-sub">
+            <Nums text={p.at(time(hero.time))} />
+          </span>
+        </section>
+      ) : (
+        <p role="status" className="mx-4 rounded-2xl bg-hero px-5 py-[18px] text-sm text-white">
+          {p.noTimes}
+        </p>
+      )}
 
       <ol className="flex flex-col gap-0.5 px-4 pt-3">
         {rows.map((r) => {
@@ -125,7 +171,7 @@ export function Main({ s, at, lang, focusGear, onSettings }: Props) {
           if (r.next) {
             return (
               <li
-                key={r.name}
+                key={r.tomorrow ? 'tomorrow' : r.name}
                 aria-current="time"
                 className="flex items-center justify-between rounded-[10px] bg-next-bg px-3 py-2.5 text-[15px] font-semibold text-next-text"
               >
@@ -133,7 +179,10 @@ export function Main({ s, at, lang, focusGear, onSettings }: Props) {
                   <span className="flex size-3.5 items-center justify-center">
                     <span className="size-2.5 rounded-full bg-amber-dot" />
                   </span>
-                  {t.prayers[r.name]}
+                  {label(r)}
+                  {r.tomorrow && (
+                    <span className="text-xs font-normal text-next-sub">· {p.tomorrow}</span>
+                  )}
                 </span>
                 {clock}
               </li>
@@ -147,7 +196,7 @@ export function Main({ s, at, lang, focusGear, onSettings }: Props) {
               >
                 <span className="flex items-center gap-2">
                   <Stroke d={PATHS.check} size={14} width={2.2} />
-                  {t.prayers[r.name]}
+                  {label(r)}
                 </span>
                 {clock}
               </li>
@@ -158,7 +207,7 @@ export function Main({ s, at, lang, focusGear, onSettings }: Props) {
               key={r.name}
               className="flex items-center justify-between py-2.5 ps-[34px] pe-3 text-[15px]"
             >
-              <span>{t.prayers[r.name]}</span>
+              <span>{label(r)}</span>
               {clock}
             </li>
           )

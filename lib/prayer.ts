@@ -1,4 +1,4 @@
-import { Coordinates, HighLatitudeRule, Madhab, Prayer, PrayerTimes } from 'adhan'
+import { Coordinates, HighLatitudeRule, Madhab, PrayerTimes } from 'adhan'
 import { type Madhab as MadhabId, type MethodId, paramsFor } from './presets'
 import { liveZone } from './tz-country'
 
@@ -15,7 +15,18 @@ export type PrayerInput = {
   adjustments: Record<PrayerName, number>
 }
 
-export type TimeRow = { name: PrayerName | 'sunrise'; time: Date; past: boolean; next: boolean }
+export type TimeRow = {
+  name: PrayerName | 'sunrise'
+  time: Date
+  past: boolean
+  next: boolean
+  /** No such time today: polar day or night, where the sun never crosses the needed angle. */
+  invalid?: boolean
+  /** Tomorrow's first prayer, listed after Isha. */
+  tomorrow?: boolean
+}
+
+const valid = (d: Date) => !Number.isNaN(d.getTime())
 
 /**
  * The calendar day in `tz` as a local-midnight Date. adhan-js reads the day from the Date's
@@ -49,23 +60,59 @@ function timesFor(s: PrayerInput, now: Date, plusDays = 0) {
   return new PrayerTimes(new Coordinates(s.lat, s.lng), dayIn(s.tz, now, plusDays), buildParams(s))
 }
 
-export function computeNext(s: PrayerInput, now: Date): { name: PrayerName; time: Date } {
-  const pt = timesFor(s, now)
-  const next = pt.nextPrayer(now)
-  if (next === Prayer.None) return { name: 'fajr', time: timesFor(s, now, 1).fajr } // after Isha
-  const name = next === Prayer.Sunrise ? 'dhuhr' : next // sunrise is not a prayer
-  return { name, time: pt.timeForPrayer(name) as Date }
+/**
+ * The first of today's or tomorrow's five prayers still ahead. Times adhan can't compute (polar
+ * night has no Maghrib) are skipped; null only when none is valid in two days.
+ */
+export function computeNext(s: PrayerInput, now: Date): { name: PrayerName; time: Date } | null {
+  for (const plusDays of [0, 1]) {
+    const pt = timesFor(s, now, plusDays)
+    for (const name of PRAYERS) {
+      const time = pt[name]
+      if (valid(time) && time > now) return { name, time }
+    }
+  }
+  return null
 }
 
-/** Today's five prayers plus sunrise (shown as a small row), in the location's calendar day. */
+/**
+ * Today's five prayers plus sunrise (shown as a small row), in the location's calendar day. When
+ * the next prayer is tomorrow's (after Isha), it is added at the end as the highlighted row.
+ */
 export function todaysTimes(s: PrayerInput, now: Date): TimeRow[] {
   const pt = timesFor(s, now)
   const next = computeNext(s, now)
   const rows: TimeRow['name'][] = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha']
-  return rows.map((name) => {
+  const today: TimeRow[] = rows.map((name) => {
     const time = pt[name]
-    return { name, time, past: time <= now, next: time.getTime() === next.time.getTime() }
+    if (!valid(time)) return { name, time, past: false, next: false, invalid: true }
+    return { name, time, past: time <= now, next: time.getTime() === next?.time.getTime() }
   })
+  if (next && !today.some((r) => r.next)) {
+    today.push({ name: next.name, time: next.time, past: false, next: true, tomorrow: true })
+  }
+  return today
+}
+
+/** True for a Dhuhr that falls on a Friday in the location's timezone: it is Jumu'ah. */
+export function isJumuah(name: TimeRow['name'], time: Date, tz: string): boolean {
+  if (name !== 'dhuhr' || !valid(time)) return false
+  const weekday = new Intl.DateTimeFormat('en-US', { timeZone: liveZone(tz), weekday: 'short' })
+  return weekday.format(time) === 'Fri'
+}
+
+/** The message key for a prayer's name: `jumuah` for a Friday Dhuhr. */
+export const nameKey = <N extends TimeRow['name']>(name: N, time: Date, tz: string) =>
+  isJumuah(name, time, tz) ? 'jumuah' : name
+
+/**
+ * The Hijri day as a local-midnight Date (format it with `formatHijri`). The Islamic day starts
+ * at Maghrib, so from Maghrib on it is the next day; `hijriOffset` matches local moon sighting.
+ */
+export function hijriDay(s: PrayerInput & { hijriOffset: number }, now: Date): Date {
+  const maghrib = timesFor(s, now).maghrib
+  const afterMaghrib = valid(maghrib) && now >= maghrib
+  return dayIn(s.tz, now, (afterMaghrib ? 1 : 0) + s.hijriOffset)
 }
 
 /** Whole hours and minutes left, minutes rounded up: the badge and the popup share this rule. */

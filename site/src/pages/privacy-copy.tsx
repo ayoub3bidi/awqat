@@ -20,7 +20,7 @@ export type PrivacyCopy = {
   neverTitle: string
   neverItems: string[]
   permsTitle: string
-  perms: { storage: string; alarms: string; geolocation: string }
+  perms: { storage: string; alarms: string; geolocation: string; notifications: string }
   deleteTitle: string
   deleteBody: string
   contactTitle: string
@@ -51,7 +51,7 @@ export const privacyCopy: Record<Lang, PrivacyCopy> = {
     storesIntro: 'Awqat keeps these in your browser’s extension storage:',
     storesItems: [
       'Your location: latitude, longitude, city name, country and time zone.',
-      'Your settings: calculation method, Asr time, minute adjustments, glow, theme and language.',
+      'Your settings: calculation method, Asr time, minute adjustments, Hijri date adjustment, glow, notifications, badge countdown, theme and language.',
     ],
     storesSync:
       'Awqat uses the browser’s sync storage. If you’re signed in to Chrome or Firefox with sync turned on, your browser copies these settings to your other devices through your Google or Mozilla account. That copy is handled by your browser. Awqat never sees it.',
@@ -83,6 +83,8 @@ export const privacyCopy: Record<Lang, PrivacyCopy> = {
       storage: 'To remember your location and settings.',
       alarms: 'To update the countdown every minute and glow at prayer time.',
       geolocation: 'To find where you are, only when you tap “Use my location”.',
+      notifications:
+        'To show a notification at prayer time. You can turn it off in the settings. It is shown by your system and nothing is sent anywhere.',
     },
     deleteTitle: 'Deleting your data',
     deleteBody:
@@ -105,7 +107,7 @@ export const privacyCopy: Record<Lang, PrivacyCopy> = {
     storesIntro: `Awqat conserve ces informations dans le stockage d’extension de votre navigateur${nb}:`,
     storesItems: [
       `Votre position${nb}: latitude, longitude, nom de la ville, pays et fuseau horaire.`,
-      `Vos réglages${nb}: méthode de calcul, heure d’Asr, ajustements en minutes, illumination, thème et langue.`,
+      `Vos réglages${nb}: méthode de calcul, heure d’Asr, ajustements en minutes, ajustement de la date hégirienne, illumination, notifications, compte à rebours du badge, thème et langue.`,
     ],
     storesSync:
       'Awqat utilise le stockage synchronisé du navigateur. Si vous êtes connecté à Chrome ou Firefox avec la synchronisation activée, votre navigateur copie ces réglages sur vos autres appareils via votre compte Google ou Mozilla. Cette copie est gérée par votre navigateur. Awqat n’y a jamais accès.',
@@ -140,6 +142,8 @@ export const privacyCopy: Record<Lang, PrivacyCopy> = {
       alarms:
         'Pour mettre à jour le compte à rebours chaque minute et s’illuminer à l’heure de la prière.',
       geolocation: `Pour savoir où vous êtes, uniquement quand vous touchez «${nb}Utiliser ma position${nb}».`,
+      notifications:
+        'Pour afficher une notification à l’heure de la prière. Vous pouvez la désactiver dans les réglages. Elle est affichée par votre système et rien n’est envoyé.',
     },
     deleteTitle: 'Supprimer vos données',
     deleteBody: `Retirez Awqat de votre navigateur et celui-ci efface tout ce qu’Awqat avait enregistré. Rien d’autre à demander${nb}: Awqat n’en garde aucune copie.`,
@@ -163,7 +167,7 @@ export const privacyCopy: Record<Lang, PrivacyCopy> = {
     storesIntro: 'يحتفظ «أوقات» بما يلي في مساحة تخزين الإضافات في متصفحك:',
     storesItems: [
       'موقعك: خط العرض، خط الطول، اسم المدينة، البلد والمنطقة الزمنية.',
-      'إعداداتك: طريقة الحساب، وقت العصر، تعديلات الدقائق، التوهّج، المظهر واللغة.',
+      'إعداداتك: طريقة الحساب، وقت العصر، تعديلات الدقائق، تعديل التاريخ الهجري، التوهّج، الإشعارات، العدّ التنازلي في الشارة، المظهر واللغة.',
     ],
     storesSync:
       'يستعمل «أوقات» التخزين المتزامن في المتصفح. إن كنت مسجّلًا الدخول في Chrome أو Firefox مع تفعيل المزامنة، ينسخ متصفحك هذه الإعدادات إلى أجهزتك الأخرى عبر حسابك في Google أو Mozilla. يتولّى متصفحك هذه النسخة، ولا يطّلع عليها «أوقات» أبدًا.',
@@ -195,6 +199,8 @@ export const privacyCopy: Record<Lang, PrivacyCopy> = {
       storage: 'لتذكّر موقعك وإعداداتك.',
       alarms: 'لتحديث العدّ التنازلي كل دقيقة والتوهّج عند وقت الصلاة.',
       geolocation: 'لمعرفة مكانك، فقط عند الضغط على «استعمل موقعي».',
+      notifications:
+        'لعرض إشعار عند وقت الصلاة. يمكنك إيقافه من الإعدادات. يعرضه نظامك ولا يُرسَل أي شيء.',
     },
     deleteTitle: 'حذف بياناتك',
     deleteBody:

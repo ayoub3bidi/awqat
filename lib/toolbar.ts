@@ -1,10 +1,20 @@
 import { browser } from 'wxt/browser'
-import { formatTime, messages, resolveLang } from './i18n'
-import { computeNext, formatCountdown, type PrayerName } from './prayer'
-import { getSettings, glowUntilItem, lastIconItem, type Settings } from './settings'
+import { formatTime, type Messages, messages, resolveLang } from './i18n'
+import { placeLabel } from './location'
+import { computeNext, formatCountdown, nameKey, type PrayerName } from './prayer'
+import {
+  type BadgeWindow,
+  getSettings,
+  glowUntilItem,
+  lastIconItem,
+  type Settings,
+} from './settings'
 
-/** The badge only shows in the last stretch before a prayer; otherwise it would hide the arch. */
-export const BADGE_WINDOW_MS = 30 * 60_000
+/**
+ * The badge shows only in the last stretch before a prayer (the user picks how long), so it
+ * doesn't hide the arch the rest of the time.
+ */
+export const windowMs = (w: BadgeWindow) => (w === 'always' ? Infinity : w * 60_000)
 export const GLOW_MS = 60_000
 /** A prayer alarm this late means the machine was asleep: skip the glow. */
 export const LATE_GLOW_MS = 2 * 60_000
@@ -13,10 +23,12 @@ const GREEN = [15, 110, 86] // #0F6E56
 const AMBER = [250, 199, 117] // #FAC775
 const IDLE = '#5F5E5A'
 /** Firefox clips 4-letter badge text; the other Latin short names are already 3 letters. */
-const FIREFOX_SHORT: Partial<Record<PrayerName, string>> = { fajr: 'Fjr', isha: 'Ish' }
+const FIREFOX_SHORT: Partial<Record<keyof Messages['short'], string>> = { fajr: 'Fjr', isha: 'Ish' }
 
 export type ToolbarState =
   | { kind: 'noLocation'; title: string }
+  /** Polar day or night: no prayer time can be computed in the next two days. */
+  | { kind: 'noTimes'; title: string }
   | { kind: 'ok'; next: { name: PrayerName; time: Date }; text: string; title: string }
 
 const uiLang = () => browser.i18n.getUILanguage()
@@ -26,12 +38,16 @@ export function toolbarState(s: Settings, now: Date, ui: string): ToolbarState {
   const m = messages[lang]
   if (s.lat == null || s.lng == null) return { kind: 'noLocation', title: m.noLocation }
   const next = computeNext({ ...s, lat: s.lat, lng: s.lng }, now)
+  if (!next) return { kind: 'noTimes', title: m.noTimes }
   const left = next.time.getTime() - now.getTime()
   return {
     kind: 'ok',
     next,
-    text: left <= BADGE_WINDOW_MS ? formatCountdown(left) : '',
-    title: m.tooltip(m.prayers[next.name], formatTime(next.time, lang, s.tz)),
+    text: left <= windowMs(s.badgeWindow) ? formatCountdown(left) : '',
+    title: m.tooltip(
+      m.prayers[nameKey(next.name, next.time, s.tz)],
+      formatTime(next.time, lang, s.tz),
+    ),
   }
 }
 
@@ -65,10 +81,11 @@ export async function refresh(now = new Date()) {
   const state = toolbarState(await getSettings(), now, uiLang())
   await browser.action.setTitle({ title: state.title })
   await browser.action.setBadgeTextColor({ color: '#FFFFFF' })
-  if (state.kind === 'noLocation') {
-    await browser.action.setBadgeText({ text: '?' })
+  if (state.kind !== 'ok') {
+    await browser.action.setBadgeText({ text: state.kind === 'noLocation' ? '?' : '' })
     await browser.action.setBadgeBackgroundColor({ color: IDLE })
     await setIcon('fajr')
+    await browser.alarms.clear('prayer') // a prayer alarm left from the last location
     return
   }
   await browser.action.setBadgeText({ text: state.text })
@@ -87,14 +104,29 @@ export async function glow(scheduledTime: number) {
   // The prayer this alarm was set for, read from its time: a same-minute tick has already moved on.
   const at = toolbarState(s, new Date(scheduledTime - 1), uiLang())
   const due = at.kind === 'ok' && at.next.time.getTime() === scheduledTime
-  if (!s.glow || !due || Date.now() - scheduledTime > LATE_GLOW_MS) return refresh()
+  if (!due || Date.now() - scheduledTime > LATE_GLOW_MS) return refresh()
+
+  const lang = resolveLang(s.lang, uiLang())
+  const m = messages[lang]
+  const { name, time } = at.next
+  const key = nameKey(name, time, s.tz)
+  if (s.notify) {
+    // A failed notification must not cost the user the glow too.
+    await browser.notifications
+      .create(`prayer-${scheduledTime}`, {
+        type: 'basic',
+        iconUrl: browser.runtime.getURL(`/icon/prayer-${name}-128.png`),
+        title: m.notifyTitle(m.prayers[key]),
+        message: m.notifyBody(formatTime(time, lang, s.tz), placeLabel(s, lang)),
+      })
+      .catch((e) => console.error(e))
+  }
+  if (!s.glow) return refresh()
 
   const start = Date.now()
   await glowUntilItem.setValue(start + GLOW_MS)
-  const lang = resolveLang(s.lang, uiLang())
-  const short = messages[lang].short[at.next.name]
   await browser.action.setBadgeText({
-    text: (import.meta.env.FIREFOX && lang !== 'ar' && FIREFOX_SHORT[at.next.name]) || short,
+    text: (import.meta.env.FIREFOX && lang !== 'ar' && FIREFOX_SHORT[key]) || m.short[key],
   })
 
   await new Promise<void>((done) => {

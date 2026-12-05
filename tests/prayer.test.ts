@@ -1,29 +1,33 @@
 import { describe, expect, it } from 'vitest'
+import { formatHijri } from '../lib/i18n'
 import {
   computeNext,
   countdownParts,
+  dayIn,
   formatCountdown,
+  hijriDay,
+  isJumuah,
   type PrayerInput,
   todaysTimes,
 } from '../lib/prayer'
-import { hm, NO_ADJ, TUNIS, ymd } from './helpers'
+import { hm, NO_ADJ, nextOf, TUNIS, ymd } from './helpers'
 
 // Tunis is UTC+1 all year; 19 Nov 2026: Fajr 05:31, sunrise 07:01, Dhuhr 12:05, Isha 18:38.
 const tunis = (h: number, m = 0, day = 19) => new Date(Date.UTC(2026, 10, day, h - 1, m))
 
 describe('computeNext', () => {
   it('before Fajr: Fajr', () => {
-    const next = computeNext(TUNIS, tunis(3))
+    const next = nextOf(TUNIS, tunis(3))
     expect([next.name, hm(next.time, TUNIS.tz)]).toEqual(['fajr', '05:31'])
   })
 
   it('between Fajr and sunrise: Dhuhr, never sunrise', () => {
-    const next = computeNext(TUNIS, tunis(6))
+    const next = nextOf(TUNIS, tunis(6))
     expect([next.name, hm(next.time, TUNIS.tz)]).toEqual(['dhuhr', '12:05'])
   })
 
   it("after Isha: tomorrow's Fajr", () => {
-    const next = computeNext(TUNIS, tunis(20))
+    const next = nextOf(TUNIS, tunis(20))
     expect(next.name).toBe('fajr')
     expect([ymd(next.time, TUNIS.tz), hm(next.time, TUNIS.tz)]).toEqual(['2026-11-20', '05:32'])
   })
@@ -83,7 +87,7 @@ describe('todaysTimes', () => {
       it(`${day}: after Isha the night before, next is that day's Fajr`, () => {
         const eve = new Date(`${day}T00:00:00Z`) // 01:00 or 02:00 in Paris, already the DST day
         const night = new Date(eve.getTime() - 2 * 3_600_000) // the evening before
-        const next = computeNext(paris, night)
+        const next = nextOf(paris, night)
         expect([next.name, ymd(next.time, paris.tz)]).toEqual(['fajr', day])
       })
     }
@@ -102,7 +106,7 @@ describe('todaysTimes', () => {
     expect(todaysTimes(makkah, now).map((r) => ymd(r.time, makkah.tz))).toEqual(
       Array(6).fill('2026-11-20'),
     )
-    const next = computeNext(makkah, now)
+    const next = nextOf(makkah, now)
     expect([next.name, ymd(next.time, makkah.tz)]).toEqual(['dhuhr', '2026-11-20'])
   })
 
@@ -118,7 +122,7 @@ describe('todaysTimes', () => {
     expect(todaysTimes(auckland, now).map((r) => ymd(r.time, auckland.tz))).toEqual(
       Array(6).fill('2026-11-20'),
     )
-    const next = computeNext(auckland, now)
+    const next = nextOf(auckland, now)
     expect([next.name, ymd(next.time, auckland.tz)]).toEqual(['fajr', '2026-11-20'])
   })
 })
@@ -142,5 +146,88 @@ describe('countdownParts', () => {
     expect(countdownParts(83 * min - 30_000)).toEqual({ h: 1, m: 23 })
     expect(countdownParts(1)).toEqual({ h: 0, m: 1 })
     expect(countdownParts(-1)).toEqual({ h: 0, m: 0 })
+  })
+})
+
+describe('polar night (Tromsø, 5 Dec 2026: no sunrise, no Maghrib)', () => {
+  const tromso: PrayerInput = {
+    ...TUNIS,
+    lat: 69.6492,
+    lng: 18.9553,
+    tz: 'Europe/Oslo',
+    method: 'MuslimWorldLeague',
+  }
+  const noon = new Date('2026-12-05T11:00:00Z')
+
+  it('the next prayer is a real time, never the missing Maghrib', () => {
+    const next = nextOf(tromso, new Date('2026-12-05T11:50:00Z'))
+    expect(Number.isNaN(next.time.getTime())).toBe(false)
+    expect(next.name).toBe('isha')
+  })
+
+  it('flags the missing times instead of returning Invalid Date as a normal row', () => {
+    const rows = todaysTimes(tromso, noon)
+    expect(rows.filter((r) => r.invalid).map((r) => r.name)).toEqual(['sunrise', 'maghrib'])
+    for (const r of rows.filter((r) => !r.invalid))
+      expect(Number.isNaN(r.time.getTime())).toBe(false)
+    expect(computeNext(tromso, noon)).not.toBeNull()
+  })
+})
+
+describe("tomorrow's Fajr in today's list", () => {
+  it('after Isha, a highlighted Fajr row for tomorrow ends the list', () => {
+    const rows = todaysTimes(TUNIS, tunis(20))
+    expect(rows).toHaveLength(7)
+    expect(rows.filter((r) => r.next)).toEqual([
+      expect.objectContaining({ name: 'fajr', tomorrow: true }),
+    ])
+    expect(hm(rows[6]?.time ?? new Date(NaN), TUNIS.tz)).toBe('05:32')
+  })
+
+  it('before Isha, no extra row', () => {
+    expect(todaysTimes(TUNIS, tunis(13))).toHaveLength(6)
+  })
+})
+
+describe('isJumuah', () => {
+  // 20 Nov 2026 is a Friday.
+  it('a Friday Dhuhr in the location is Jumuah; other prayers and days are not', () => {
+    const fri = nextOf(TUNIS, tunis(10, 0, 20))
+    expect(fri.name).toBe('dhuhr')
+    expect(isJumuah('dhuhr', fri.time, TUNIS.tz)).toBe(true)
+    expect(isJumuah('asr', fri.time, TUNIS.tz)).toBe(false)
+    const thu = nextOf(TUNIS, tunis(10, 0, 19))
+    expect(isJumuah('dhuhr', thu.time, TUNIS.tz)).toBe(false)
+  })
+
+  it("uses the location's weekday, not the machine's (New York is still on Thursday)", () => {
+    const auckland: PrayerInput = {
+      ...TUNIS,
+      lat: -36.8485,
+      lng: 174.7633,
+      tz: 'Pacific/Auckland',
+      method: 'MuslimWorldLeague',
+    }
+    const dhuhr = nextOf(auckland, new Date('2026-11-19T15:00:00-05:00')) // 09:00 Fri in Auckland
+    expect(dhuhr.name).toBe('dhuhr')
+    expect(isJumuah('dhuhr', dhuhr.time, auckland.tz)).toBe(true)
+  })
+})
+
+describe('hijriDay', () => {
+  const s = { ...TUNIS, hijriOffset: 0 }
+  it('turns to the next day at Maghrib, not at midnight', () => {
+    expect(hijriDay(s, tunis(13))).toEqual(dayIn(TUNIS.tz, tunis(13)))
+    expect(hijriDay(s, tunis(19))).toEqual(dayIn(TUNIS.tz, tunis(19), 1))
+  })
+
+  it('applies the moon-sighting offset', () => {
+    expect(hijriDay({ ...s, hijriOffset: -1 }, tunis(13))).toEqual(dayIn(TUNIS.tz, tunis(13), -1))
+  })
+
+  it('formats on the Umm al-Qura calendar with Western digits', () => {
+    const day = new Date(2026, 11, 5)
+    expect(formatHijri(day, 'en')).toBe('Jumada II 25, 1448 AH')
+    expect(formatHijri(day, 'ar')).toBe('25 جمادى الآخرة 1448 هـ')
   })
 })

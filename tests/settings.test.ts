@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from 'vitest'
 import { fakeBrowser } from 'wxt/testing/fake-browser'
-import { DEFAULTS, getSettings, updateSettings, watchSettings } from '../lib/settings'
+import { DEFAULTS, getSettings, settingsItem, updateSettings, watchSettings } from '../lib/settings'
 
 beforeEach(() => fakeBrowser.reset())
 
@@ -32,4 +32,16 @@ it("a new location keeps the user's own method", async () => {
   await updateSettings({ method: 'Egyptian', methodSource: 'user' })
   const s = await updateSettings({ lat: 36.8, lng: 10.2, tz: 'Africa/Tunis', country: 'TN' })
   expect(s.method).toBe('Egyptian')
+})
+
+it('migrates v1 settings by adding the new fields with their defaults', async () => {
+  const { notify, badgeWindow, hijriOffset, city, ...v1 } = DEFAULTS
+  await fakeBrowser.storage.sync.set({ settings: { ...v1, glow: false, label: 'Tunis, Tunisia' } })
+  await settingsItem.migrate()
+  expect(await getSettings()).toEqual({ ...DEFAULTS, glow: false, label: 'Tunis, Tunisia' })
+})
+
+it('clamps the Hijri offset to ±2 days', async () => {
+  expect((await updateSettings({ hijriOffset: 5 })).hijriOffset).toBe(2)
+  expect((await updateSettings({ hijriOffset: -3 })).hijriOffset).toBe(-2)
 })

@@ -11,9 +11,10 @@ const save = ({
   lng,
   tz,
   label,
+  city,
   country,
 }: City | Awaited<ReturnType<typeof detectLocation>>) =>
-  updateSettings({ lat, lng, tz, label, country })
+  updateSettings({ lat, lng, tz, label, city, country })
 
 /**
  * "Use my location" + city search. The two location APIs are only called from here, and only

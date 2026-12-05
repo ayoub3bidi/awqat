@@ -27,7 +27,7 @@ describe('toolbarState', () => {
   })
 
   it('shows no badge outside the last 30 minutes, but the tooltip keeps the exact time', () => {
-    expect(computeNext(TUNIS, minsBefore(31)).time).toEqual(ASR)
+    expect(computeNext(TUNIS, minsBefore(31))?.time).toEqual(ASR)
     expect(toolbarState(HERE, minsBefore(31), 'en')).toMatchObject({
       text: '',
       title: 'Asr at 14:47',
@@ -43,7 +43,7 @@ describe('toolbarState', () => {
 
   it('uses the chosen language, with Western digits', () => {
     expect(toolbarState({ ...HERE, lang: 'ar' }, minsBefore(31), 'en').title).toBe(
-      'العصر على 14:47',
+      'العصر على الساعة 14:47',
     )
     expect(toolbarState(HERE, minsBefore(31), 'fr-FR').title).toBe('Asr à 14:47')
   })
@@ -182,5 +182,86 @@ describe('glow', () => {
     await settingsItem.setValue({ ...HERE, adjustments: { ...HERE.adjustments, asr: 5 } })
     await glow(ASR.getTime())
     expect(await glowUntilItem.getValue()).toBe(0)
+  })
+})
+
+describe('badge window setting', () => {
+  it.each([
+    [15, 20, ''],
+    [15, 15, '15m'],
+    [60, 45, '45m'],
+    [60, 61, ''],
+    ['always', 120, '2h00'],
+  ] as const)('window %s, %i min before: %j', (badgeWindow, min, text) => {
+    expect(toolbarState({ ...HERE, badgeWindow }, minsBefore(min), 'en')).toMatchObject({ text })
+  })
+})
+
+describe('Jumuah', () => {
+  it('names a Friday Dhuhr Jumuah in the tooltip (20 Nov 2026 is a Friday)', () => {
+    const title = toolbarState(HERE, new Date('2026-11-20T09:00:00Z'), 'en').title
+    expect(title).toMatch(/^Jumu’ah at 12:0\d$/)
+    expect(toolbarState(HERE, new Date('2026-11-19T09:00:00Z'), 'en').title).toMatch(/^Dhuhr at/)
+  })
+})
+
+describe('polar night', () => {
+  it('Tromsø in December still gets a tooltip and a prayer alarm', async () => {
+    await settingsItem.setValue({ ...HERE, lat: 69.6492, lng: 18.9553, tz: 'Europe/Oslo' })
+    await refresh(new Date('2026-12-05T11:50:00Z'))
+    expect(await fakeBrowser.action.getTitle({})).toMatch(/^Isha at \d\d:\d\d$/)
+    expect(await fakeBrowser.alarms.get('prayer')).toBeDefined()
+  })
+})
+
+describe('notification at prayer time', () => {
+  let create: MockInstance
+  beforeEach(async () => {
+    await settingsItem.setValue(HERE)
+    vi.useFakeTimers({ now: ASR })
+    create = vi.spyOn(fakeBrowser.notifications, 'create').mockResolvedValue(undefined)
+  })
+
+  it('notifies with the prayer, its time and the place, and still glows', async () => {
+    const done = glow(ASR.getTime())
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(create).toHaveBeenCalledWith(
+      `prayer-${ASR.getTime()}`,
+      expect.objectContaining({
+        type: 'basic',
+        iconUrl: expect.stringMatching(/\/icon\/prayer-asr-128\.png$/),
+        title: 'It’s time for Asr',
+        message: '14:47 · Tunis',
+      }),
+    )
+    expect(await fakeBrowser.action.getBadgeText({})).toBe('Asr')
+    await vi.advanceTimersByTimeAsync(GLOW_MS)
+    await done
+  })
+
+  it('notifies without the glow when the glow is off', async () => {
+    await settingsItem.setValue({ ...HERE, glow: false })
+    await glow(ASR.getTime())
+    expect(create).toHaveBeenCalledOnce()
+    expect(await glowUntilItem.getValue()).toBe(0)
+  })
+
+  it('stays quiet when turned off, or when the alarm is late', async () => {
+    await settingsItem.setValue({ ...HERE, notify: false, glow: false })
+    await glow(ASR.getTime())
+    await settingsItem.setValue(HERE)
+    vi.setSystemTime(ASR.getTime() + 3 * 60_000)
+    await glow(ASR.getTime())
+    expect(create).not.toHaveBeenCalled()
+  })
+
+  it('a failed notification does not stop the glow', async () => {
+    create.mockRejectedValue(new Error('blocked'))
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const done = glow(ASR.getTime())
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(await fakeBrowser.action.getBadgeText({})).toBe('Asr')
+    await vi.advanceTimersByTimeAsync(GLOW_MS)
+    await done
   })
 })

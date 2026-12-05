@@ -94,6 +94,7 @@ describe('searchCities', () => {
         tz: 'Africa/Tunis',
         country: 'TN',
         label: 'Tunis, Tunisie',
+        city: 'Tunis',
         name: 'Tunis',
         detail: 'Tunis, Tunisie',
       },
