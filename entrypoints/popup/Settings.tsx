@@ -18,6 +18,9 @@ import { PATHS, Segmented, Select, Stepper, Stroke, sectionLabel } from './ui'
 
 const REPO_URL = 'https://github.com/ayoub3bidi/awqat'
 const SITE_URL = 'https://awqat.ayoub3bidi.me'
+// The items' own labels already use the small uppercase `sectionLabel`, so groups read apart.
+const group = 'flex flex-col gap-[22px] border-t border-line pt-[18px]'
+const groupLabel = '-mb-2 text-[13px] font-semibold text-ink'
 
 type Props = { s: Settings; lang: Lang; uiLang: string; onBack: () => void }
 
@@ -71,181 +74,189 @@ export function SettingsScreen({ s, lang, uiLang, onBack }: Props) {
             <LocationPicker lang={lang} primary={false} />
           </section>
 
-          <div className="flex flex-col gap-2">
-            <label htmlFor="method" className={sectionLabel}>
-              {p.method}
-            </label>
-            <Select
-              id="method"
-              value={s.method}
-              onChange={(e) =>
-                updateSettings({ method: e.target.value as MethodId, methodSource: 'user' })
+          <section className={group}>
+            <h2 className={groupLabel}>{p.groupAlerts}</h2>
+            <Segmented
+              legend={p.badgeWindow}
+              name="badgeWindow"
+              value={String(s.badgeWindow)}
+              options={BADGE_WINDOWS.map((w) => [String(w), p.badgeWindows[w]])}
+              onChange={(v) =>
+                updateSettings({ badgeWindow: (v === 'always' ? v : Number(v)) as BadgeWindow })
               }
-              className="h-11 text-sm"
             >
-              {METHOD_IDS.map((id) => (
-                <option key={id} value={id}>
-                  {t.methods[id]}
-                </option>
-              ))}
-            </Select>
-            <span className="text-xs text-muted">
-              {p.methodHelp}
-              {s.methodSource === 'user' && (
-                <>
-                  {' '}
-                  <button
-                    type="button"
-                    className="text-accent underline"
-                    onClick={() =>
-                      updateSettings({
-                        methodSource: 'auto',
-                        ...presetFor(s.country ?? undefined),
-                      })
-                    }
-                  >
-                    {p.resetMethod}
-                  </button>
-                </>
-              )}
-            </span>
-          </div>
+              <span className="text-xs text-muted">{p.badgeWindowHelp}</span>
+            </Segmented>
 
-          <Segmented
-            legend={p.asr}
-            name="madhab"
-            value={s.madhab}
-            options={[
-              ['shafi', t.madhabs.shafi],
-              ['hanafi', t.madhabs.hanafi],
-            ]}
-            onChange={(madhab) => updateSettings({ madhab })}
-          >
-            <span className="text-xs text-muted">{p.madhabHelp}</span>
-          </Segmented>
-
-          <section className="flex flex-col gap-1">
-            <h2 className={`mb-1 ${sectionLabel}`}>{p.adjust}</h2>
-            {PRAYERS.map((name) => (
-              <Stepper
-                key={name}
-                label={t.prayers[name]}
-                value={s.adjustments[name]}
-                min={-MAX_ADJUSTMENT}
-                max={MAX_ADJUSTMENT}
-                earlier={p.earlier(t.prayers[name])}
-                later={p.later(t.prayers[name])}
-                onChange={(v) => updateSettings({ adjustments: { ...s.adjustments, [name]: v } })}
+            <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-[15px]">
+              <span className="flex flex-col gap-0.5">
+                <span>{p.notify}</span>
+                <span className="text-xs text-muted">{p.notifyHelp}</span>
+              </span>
+              <input
+                type="checkbox"
+                checked={s.notify}
+                onChange={(e) => updateSettings({ notify: e.target.checked })}
+                className="m-0 size-5 shrink-0 accent-[#0F6E56]"
               />
-            ))}
-          </section>
-
-          <section className="flex flex-col gap-1">
-            <Stepper
-              label={p.hijri}
-              value={s.hijriOffset}
-              min={-MAX_HIJRI_OFFSET}
-              max={MAX_HIJRI_OFFSET}
-              earlier={p.hijriEarlier}
-              later={p.hijriLater}
-              onChange={(hijriOffset) => updateSettings({ hijriOffset })}
-            />
-            <span className="text-xs text-muted">{p.hijriHelp}</span>
-          </section>
-
-          <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-[15px]">
-            <span className="flex flex-col gap-0.5">
-              <span>{p.notify}</span>
-              <span className="text-xs text-muted">{p.notifyHelp}</span>
-            </span>
-            <input
-              type="checkbox"
-              checked={s.notify}
-              onChange={(e) => updateSettings({ notify: e.target.checked })}
-              className="m-0 size-5 shrink-0 accent-[#0F6E56]"
-            />
-          </label>
-
-          <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-[15px]">
-            <span className="flex flex-col gap-0.5">
-              <span>{p.glow}</span>
-              <span className="text-xs text-muted">{p.glowHelp}</span>
-            </span>
-            <input
-              type="checkbox"
-              checked={s.glow}
-              onChange={(e) => updateSettings({ glow: e.target.checked })}
-              className="m-0 size-5 shrink-0 accent-[#0F6E56]"
-            />
-          </label>
-
-          <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-[15px]">
-            <span className="flex flex-col gap-0.5">
-              <span>{p.adhan}</span>
-              <span className="text-xs text-muted">{p.adhanHelp}</span>
-            </span>
-            <input
-              type="checkbox"
-              checked={s.adhanOverlay}
-              onChange={(e) => {
-                if (e.target.checked) {
-                  // No await before the request: the browser needs it inside the click.
-                  browser.permissions.request(ALL_SITES).then((granted) => {
-                    if (granted) updateSettings({ adhanOverlay: true })
-                  })
-                } else {
-                  // Removed first, so the check above doesn't see it still granted and turn it back on.
-                  browser.permissions
-                    .remove(ALL_SITES)
-                    .then(() => updateSettings({ adhanOverlay: false }))
-                }
-              }}
-              className="m-0 size-5 shrink-0 accent-[#0F6E56]"
-            />
-          </label>
-
-          <Segmented
-            legend={p.badgeWindow}
-            name="badgeWindow"
-            value={String(s.badgeWindow)}
-            options={BADGE_WINDOWS.map((w) => [String(w), p.badgeWindows[w]])}
-            onChange={(v) =>
-              updateSettings({ badgeWindow: (v === 'always' ? v : Number(v)) as BadgeWindow })
-            }
-          >
-            <span className="text-xs text-muted">{p.badgeWindowHelp}</span>
-          </Segmented>
-
-          <Segmented
-            legend={p.theme}
-            name="theme"
-            value={s.theme}
-            options={[
-              ['system', p.themes.system],
-              ['light', p.themes.light],
-              ['dark', p.themes.dark],
-            ]}
-            onChange={(theme) => updateSettings({ theme })}
-          />
-
-          <div className="flex flex-col gap-2">
-            <label htmlFor="lang" className={sectionLabel}>
-              {p.language}
             </label>
-            <Select
-              id="lang"
-              value={s.lang}
-              onChange={(e) => updateSettings({ lang: e.target.value as Settings['lang'] })}
-              className="h-11 text-sm"
+
+            <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-[15px]">
+              <span className="flex flex-col gap-0.5">
+                <span>{p.glow}</span>
+                <span className="text-xs text-muted">{p.glowHelp}</span>
+              </span>
+              <input
+                type="checkbox"
+                checked={s.glow}
+                onChange={(e) => updateSettings({ glow: e.target.checked })}
+                className="m-0 size-5 shrink-0 accent-[#0F6E56]"
+              />
+            </label>
+
+            <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-[15px]">
+              <span className="flex flex-col gap-0.5">
+                <span>{p.adhan}</span>
+                <span className="text-xs text-muted">{p.adhanHelp}</span>
+              </span>
+              <input
+                type="checkbox"
+                checked={s.adhanOverlay}
+                onChange={(e) => {
+                  if (e.target.checked) {
+                    // No await before the request: the browser needs it inside the click.
+                    browser.permissions.request(ALL_SITES).then((granted) => {
+                      if (granted) updateSettings({ adhanOverlay: true })
+                    })
+                  } else {
+                    // Removed first, so the check above doesn't see it still granted and turn it back on.
+                    browser.permissions
+                      .remove(ALL_SITES)
+                      .then(() => updateSettings({ adhanOverlay: false }))
+                  }
+                }}
+                className="m-0 size-5 shrink-0 accent-[#0F6E56]"
+              />
+            </label>
+          </section>
+
+          <section className={group}>
+            <h2 className={groupLabel}>{p.groupTimes}</h2>
+            <div className="flex flex-col gap-2">
+              <label htmlFor="method" className={sectionLabel}>
+                {p.method}
+              </label>
+              <Select
+                id="method"
+                value={s.method}
+                onChange={(e) =>
+                  updateSettings({ method: e.target.value as MethodId, methodSource: 'user' })
+                }
+                className="h-11 text-sm"
+              >
+                {METHOD_IDS.map((id) => (
+                  <option key={id} value={id}>
+                    {t.methods[id]}
+                  </option>
+                ))}
+              </Select>
+              <span className="text-xs text-muted">
+                {p.methodHelp}
+                {s.methodSource === 'user' && (
+                  <>
+                    {' '}
+                    <button
+                      type="button"
+                      className="text-accent underline"
+                      onClick={() =>
+                        updateSettings({
+                          methodSource: 'auto',
+                          ...presetFor(s.country ?? undefined),
+                        })
+                      }
+                    >
+                      {p.resetMethod}
+                    </button>
+                  </>
+                )}
+              </span>
+            </div>
+
+            <Segmented
+              legend={p.asr}
+              name="madhab"
+              value={s.madhab}
+              options={[
+                ['shafi', t.madhabs.shafi],
+                ['hanafi', t.madhabs.hanafi],
+              ]}
+              onChange={(madhab) => updateSettings({ madhab })}
             >
-              <option value="auto">{p.langAuto(LANG_NAMES[resolveLang('auto', uiLang)])}</option>
-              {(Object.keys(LANG_NAMES) as Lang[]).map((l) => (
-                <option key={l} value={l}>
-                  {LANG_NAMES[l]}
-                </option>
+              <span className="text-xs text-muted">{p.madhabHelp}</span>
+            </Segmented>
+
+            <section className="flex flex-col gap-1">
+              <h2 className={`mb-1 ${sectionLabel}`}>{p.adjust}</h2>
+              {PRAYERS.map((name) => (
+                <Stepper
+                  key={name}
+                  label={t.prayers[name]}
+                  value={s.adjustments[name]}
+                  min={-MAX_ADJUSTMENT}
+                  max={MAX_ADJUSTMENT}
+                  earlier={p.earlier(t.prayers[name])}
+                  later={p.later(t.prayers[name])}
+                  onChange={(v) => updateSettings({ adjustments: { ...s.adjustments, [name]: v } })}
+                />
               ))}
-            </Select>
-          </div>
+            </section>
+
+            <section className="flex flex-col gap-1">
+              <Stepper
+                label={p.hijri}
+                value={s.hijriOffset}
+                min={-MAX_HIJRI_OFFSET}
+                max={MAX_HIJRI_OFFSET}
+                earlier={p.hijriEarlier}
+                later={p.hijriLater}
+                onChange={(hijriOffset) => updateSettings({ hijriOffset })}
+              />
+              <span className="text-xs text-muted">{p.hijriHelp}</span>
+            </section>
+          </section>
+
+          <section className={group}>
+            <h2 className={groupLabel}>{p.groupAppearance}</h2>
+            <div className="flex flex-col gap-2">
+              <label htmlFor="lang" className={sectionLabel}>
+                {p.language}
+              </label>
+              <Select
+                id="lang"
+                value={s.lang}
+                onChange={(e) => updateSettings({ lang: e.target.value as Settings['lang'] })}
+                className="h-11 text-sm"
+              >
+                <option value="auto">{p.langAuto(LANG_NAMES[resolveLang('auto', uiLang)])}</option>
+                {(Object.keys(LANG_NAMES) as Lang[]).map((l) => (
+                  <option key={l} value={l}>
+                    {LANG_NAMES[l]}
+                  </option>
+                ))}
+              </Select>
+            </div>
+            <Segmented
+              legend={p.theme}
+              name="theme"
+              value={s.theme}
+              options={[
+                ['system', p.themes.system],
+                ['light', p.themes.light],
+                ['dark', p.themes.dark],
+              ]}
+              onChange={(theme) => updateSettings({ theme })}
+            />
+          </section>
         </div>
 
         <footer className="mt-auto border-t border-line px-5 pt-3 pb-4 text-center text-xs text-muted">

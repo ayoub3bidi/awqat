@@ -159,13 +159,20 @@ export function Main({ s, at, lang, focusGear, onSettings }: Props) {
             </span>
           )
           if (r.name === 'sunrise') {
+            // Folded, not removed, so screen readers still read it. Opens on hovering Fajr (the
+            // `peer` before it) and stays open from Fajr to sunrise, when it's Fajr's deadline.
+            const open = rows[0]?.past && !r.past
             return (
               <li
                 key={r.name}
-                className="flex items-center justify-between py-1 ps-[34px] pe-3 text-xs text-muted"
+                className={`grid transition-[grid-template-rows] duration-150 peer-hover:grid-rows-[1fr] hover:grid-rows-[1fr] ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
               >
-                <span>{t.prayers.sunrise}</span>
-                {clock}
+                <div className="overflow-hidden">
+                  <div className="flex items-center justify-between py-1 ps-[34px] pe-3 text-xs text-muted">
+                    <span>{t.prayers.sunrise}</span>
+                    {clock}
+                  </div>
+                </div>
               </li>
             )
           }
@@ -174,7 +181,7 @@ export function Main({ s, at, lang, focusGear, onSettings }: Props) {
               <li
                 key={r.tomorrow ? 'tomorrow' : r.name}
                 aria-current="time"
-                className="flex items-center justify-between rounded-[10px] bg-next-bg px-3 py-2.5 text-[15px] font-semibold text-next-text"
+                className="peer flex items-center justify-between rounded-[10px] bg-next-bg px-3 py-2.5 text-[15px] font-semibold text-next-text"
               >
                 <span className="flex items-center gap-2">
                   <span className="flex size-3.5 items-center justify-center">
@@ -193,7 +200,7 @@ export function Main({ s, at, lang, focusGear, onSettings }: Props) {
             return (
               <li
                 key={r.name}
-                className="flex items-center justify-between px-3 py-2.5 text-[15px] text-muted"
+                className="peer flex items-center justify-between px-3 py-2.5 text-[15px] text-muted"
               >
                 <span className="flex items-center gap-2">
                   <Stroke d={PATHS.check} size={14} width={2.2} />
