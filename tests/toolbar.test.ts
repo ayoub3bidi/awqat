@@ -137,6 +137,21 @@ describe('glow', () => {
     await done
   })
 
+  it('uses 3-letter names on Firefox, where 4 letters clip', async () => {
+    const ISHA = new Date('2026-11-20T17:37:00Z')
+    vi.setSystemTime(ISHA)
+    vi.stubEnv('FIREFOX', 'true') // WXT sets a boolean; stubEnv types only allow strings
+    try {
+      const done = glow(ISHA.getTime())
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(await fakeBrowser.action.getBadgeText({})).toBe('Ish')
+      await vi.advanceTimersByTimeAsync(GLOW_MS)
+      await done
+    } finally {
+      vi.unstubAllEnvs()
+    }
+  })
+
   it('is skipped when muted', async () => {
     await settingsItem.setValue({ ...HERE, glow: false })
     await glow(ASR.getTime())
