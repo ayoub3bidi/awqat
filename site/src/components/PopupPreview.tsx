@@ -54,7 +54,7 @@ export function PopupPreview({ lang }: { lang: Lang }) {
       return (
         <div
           key={name}
-          className="flex items-center justify-between px-3 py-2.5 text-[15px] text-muted"
+          className="peer flex items-center justify-between px-3 py-2.5 text-[15px] text-muted"
         >
           <span className="flex items-center gap-2">
             <Stroke d={PATHS.check} size={14} width={2.2} />
@@ -132,11 +132,16 @@ export function PopupPreview({ lang }: { lang: Lang }) {
       </div>
       <div className="flex flex-col gap-0.5 px-4 pt-3">
         {rows[0]}
-        <div className="flex items-center justify-between py-1 ps-[34px] pe-3 text-xs text-muted">
-          <span>{p.sunrise}</span>
-          <span dir="ltr" className="font-num tabular-nums">
-            07:07
-          </span>
+        {/* Folded like the popup's: it opens on hovering Fajr, the `peer` before it. */}
+        <div className="grid grid-rows-[0fr] transition-[grid-template-rows] duration-150 peer-hover:grid-rows-[1fr] hover:grid-rows-[1fr]">
+          <div className="overflow-hidden">
+            <div className="flex items-center justify-between py-1 ps-[34px] pe-3 text-xs text-muted">
+              <span>{p.sunrise}</span>
+              <span dir="ltr" className="font-num tabular-nums">
+                07:07
+              </span>
+            </div>
+          </div>
         </div>
         {rows.slice(1)}
       </div>
