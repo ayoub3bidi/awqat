@@ -191,7 +191,7 @@ describe('badge window setting', () => {
     [15, 15, '15m'],
     [60, 45, '45m'],
     [60, 61, ''],
-    ['always', 120, '2h00'],
+    ['always', 120, '2:00'],
   ] as const)('window %s, %i min before: %j', (badgeWindow, min, text) => {
     expect(toolbarState({ ...HERE, badgeWindow }, minsBefore(min), 'en')).toMatchObject({ text })
   })

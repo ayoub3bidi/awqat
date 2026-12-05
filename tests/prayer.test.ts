@@ -133,9 +133,9 @@ describe('formatCountdown', () => {
   it.each([
     [30_000, '1m'],
     [59 * min, '59m'],
-    [60 * min, '1h00'],
-    [83 * min, '1h23'],
-    [599 * min, '9h59'],
+    [60 * min, '1:00'],
+    [83 * min, '1:23'],
+    [599 * min, '9:59'],
     [600 * min, '10h'],
     [-5 * min, '0m'],
   ])('%i ms → %s', (ms, text) => expect(formatCountdown(ms)).toBe(text))
