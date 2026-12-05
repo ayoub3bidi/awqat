@@ -8,7 +8,9 @@ export default defineConfig({
     name: '__MSG_extName__',
     description: '__MSG_extDescription__',
     default_locale: 'en',
-    permissions: ['storage', 'alarms', 'geolocation', 'notifications'],
+    permissions: ['storage', 'alarms', 'geolocation', 'notifications', 'scripting'],
+    // Asked for only when the user turns on the adhan overlay, to draw it over the page.
+    optional_host_permissions: ['<all_urls>'],
     icons: { 48: 'icon/48.png', 128: 'icon/128.png' },
     action: { default_icon: { 16: 'icon/next-fajr-16.png', 32: 'icon/next-fajr-32.png' } },
     ...(browser === 'firefox' && {

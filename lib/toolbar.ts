@@ -1,5 +1,6 @@
 import { browser } from 'wxt/browser'
-import { formatTime, type Messages, messages, resolveLang } from './i18n'
+import { type AdhanMessage, ALL_SITES, adhanSequence, HADITHS } from './adhan'
+import { formatTime, type Lang, type Messages, messages, resolveLang } from './i18n'
 import { placeLabel } from './location'
 import { computeNext, formatCountdown, nameKey, type PrayerName } from './prayer'
 import {
@@ -121,6 +122,9 @@ export async function glow(scheduledTime: number) {
       })
       .catch((e) => console.error(e))
   }
+  // Not awaited, and its errors dropped: pages like the New Tab or the stores refuse scripts,
+  // and that must not cost the user the glow.
+  if (s.adhanOverlay) showAdhan(s, lang, key, name === 'fajr').catch(() => {})
   if (!s.glow) return refresh()
 
   const start = Date.now()
@@ -143,6 +147,27 @@ export async function glow(scheduledTime: number) {
   })
   await glowUntilItem.removeValue()
   await refresh()
+}
+
+/** Draws the adhan over the active tab of the last-focused window; it then runs on its own. */
+async function showAdhan(s: Settings, lang: Lang, key: keyof Messages['short'], fajr: boolean) {
+  if (!(await browser.permissions.contains(ALL_SITES))) return
+  const [tab] = await browser.tabs.query({ active: true, lastFocusedWindow: true })
+  if (tab?.id == null) return
+  await browser.scripting.executeScript({
+    target: { tabId: tab.id },
+    files: ['/content-scripts/adhan.js'],
+  })
+  const m = messages[lang]
+  const hadith = Math.floor(Math.random() * HADITHS.length)
+  const msg: AdhanMessage = {
+    type: 'awqat-adhan',
+    lang,
+    title: m.notifyTitle(m.prayers[key]),
+    close: m.popup.adhanClose,
+    steps: adhanSequence({ fajr, country: s.country, lang, hadith }),
+  }
+  await browser.tabs.sendMessage(tab.id, msg)
 }
 
 let queue: Promise<unknown> = Promise.resolve()

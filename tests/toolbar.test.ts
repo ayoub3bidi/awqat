@@ -265,3 +265,80 @@ describe('notification at prayer time', () => {
     await done
   })
 })
+
+/** These APIs type their spies after the callback overload; resolve them as the promise ones do. */
+const stub = (spy: unknown, value: unknown) => (spy as MockInstance).mockResolvedValue(value)
+
+describe('adhan overlay at prayer time', () => {
+  let contains: MockInstance
+  let inject: MockInstance
+  let send: MockInstance
+  let notify: MockInstance
+  beforeEach(async () => {
+    await settingsItem.setValue({ ...HERE, adhanOverlay: true })
+    vi.useFakeTimers({ now: ASR })
+    contains = stub(vi.spyOn(fakeBrowser.permissions, 'contains'), true)
+    stub(vi.spyOn(fakeBrowser.tabs, 'query'), [{ id: 7 } as Browser.tabs.Tab])
+    inject = stub(vi.spyOn(fakeBrowser.scripting, 'executeScript'), [])
+    send = stub(vi.spyOn(fakeBrowser.tabs, 'sendMessage'), undefined)
+    notify = stub(vi.spyOn(fakeBrowser.notifications, 'create'), '')
+  })
+
+  const run = async () => {
+    const done = glow(ASR.getTime())
+    await vi.advanceTimersByTimeAsync(1000)
+    const badge = await fakeBrowser.action.getBadgeText({})
+    await vi.advanceTimersByTimeAsync(GLOW_MS)
+    await done
+    return badge
+  }
+
+  it('injects into the active tab, then sends the lines, and still glows', async () => {
+    expect(await run()).toBe('Asr')
+    expect(contains).toHaveBeenCalledWith({ origins: ['<all_urls>'] })
+    expect(fakeBrowser.tabs.query).toHaveBeenCalledWith({ active: true, lastFocusedWindow: true })
+    expect(inject).toHaveBeenCalledOnce()
+    expect(inject).toHaveBeenCalledWith({
+      target: { tabId: 7 },
+      files: ['/content-scripts/adhan.js'],
+    })
+    expect(send).toHaveBeenCalledWith(
+      7,
+      expect.objectContaining({
+        type: 'awqat-adhan',
+        lang: 'en',
+        title: 'It’s time for Asr',
+        close: 'Close the adhan',
+      }),
+    )
+    // Tunis: two opening takbirs, no Fajr line.
+    expect(send.mock.calls[0]?.[1].steps).toHaveLength(11 + 2)
+  })
+
+  it('stays off when the setting is off, without the permission, or when late', async () => {
+    await settingsItem.setValue({ ...HERE, adhanOverlay: false })
+    await run()
+    await settingsItem.setValue({ ...HERE, adhanOverlay: true })
+    contains.mockResolvedValue(false)
+    await run()
+    contains.mockResolvedValue(true)
+    vi.setSystemTime(ASR.getTime() + 3 * 60_000)
+    await glow(ASR.getTime())
+    expect(inject).not.toHaveBeenCalled()
+    expect(send).not.toHaveBeenCalled()
+  })
+
+  it('a page that refuses the script still gets the glow and the notification', async () => {
+    inject.mockRejectedValue(new Error('Cannot access a chrome:// URL'))
+    expect(await run()).toBe('Asr')
+    expect(notify).toHaveBeenCalledOnce()
+    expect(send).not.toHaveBeenCalled()
+  })
+
+  it('runs with the glow off too', async () => {
+    await settingsItem.setValue({ ...HERE, adhanOverlay: true, glow: false })
+    await glow(ASR.getTime())
+    await vi.advanceTimersByTimeAsync(0)
+    expect(send).toHaveBeenCalledOnce()
+  })
+})

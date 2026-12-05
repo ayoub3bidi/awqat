@@ -20,7 +20,13 @@ export type PrivacyCopy = {
   neverTitle: string
   neverItems: string[]
   permsTitle: string
-  perms: { storage: string; alarms: string; geolocation: string; notifications: string }
+  perms: {
+    storage: string
+    alarms: string
+    geolocation: string
+    notifications: string
+    scripting: string
+  }
   deleteTitle: string
   deleteBody: string
   contactTitle: string
@@ -43,7 +49,7 @@ const mail = (
 export const privacyCopy: Record<Lang, PrivacyCopy> = {
   en: {
     title: 'Privacy policy',
-    updated: 'Last updated: 27 November 2026',
+    updated: 'Last updated: 5 December 2026',
     shortTitle: 'The short version',
     short:
       'Awqat has no account, no analytics, no ads and no server of its own. Prayer times are computed on your device. Two things can leave it: your coordinates when you ask Awqat to detect your city, and the text you type when you search for one.',
@@ -51,7 +57,7 @@ export const privacyCopy: Record<Lang, PrivacyCopy> = {
     storesIntro: 'Awqat keeps these in your browser’s extension storage:',
     storesItems: [
       'Your location: latitude, longitude, city name, country and time zone.',
-      'Your settings: calculation method, Asr time, minute adjustments, Hijri date adjustment, glow, notifications, badge countdown, theme and language.',
+      'Your settings: calculation method, Asr time, minute adjustments, Hijri date adjustment, glow, notifications, adhan on the page, badge countdown, theme and language.',
     ],
     storesSync:
       'Awqat uses the browser’s sync storage. If you’re signed in to Chrome or Firefox with sync turned on, your browser copies these settings to your other devices through your Google or Mozilla account. That copy is handled by your browser. Awqat never sees it.',
@@ -85,6 +91,8 @@ export const privacyCopy: Record<Lang, PrivacyCopy> = {
       geolocation: 'To find where you are, only when you tap “Use my location”.',
       notifications:
         'To show a notification at prayer time. You can turn it off in the settings. It is shown by your system and nothing is sent anywhere.',
+      scripting:
+        'To draw the adhan over the tab you’re on at prayer time, if you turn on “Adhan on the page”. Only then does Awqat ask for access to all sites, and it uses it only to draw the overlay: nothing on the page is read or sent. Turn the setting off and the access is given back.',
     },
     deleteTitle: 'Deleting your data',
     deleteBody:
@@ -100,14 +108,14 @@ export const privacyCopy: Record<Lang, PrivacyCopy> = {
 
   fr: {
     title: 'Politique de confidentialité',
-    updated: `Dernière mise à jour${nb}: 27 novembre 2026`,
+    updated: `Dernière mise à jour${nb}: 5 décembre 2026`,
     shortTitle: 'En bref',
     short: `Awqat n’a ni compte, ni statistiques, ni publicité, ni serveur à lui. Les horaires de prière sont calculés sur votre appareil. Deux choses peuvent en sortir${nb}: vos coordonnées quand vous demandez à Awqat de trouver votre ville, et le texte que vous tapez quand vous en cherchez une.`,
     storesTitle: 'Ce qu’Awqat enregistre',
     storesIntro: `Awqat conserve ces informations dans le stockage d’extension de votre navigateur${nb}:`,
     storesItems: [
       `Votre position${nb}: latitude, longitude, nom de la ville, pays et fuseau horaire.`,
-      `Vos réglages${nb}: méthode de calcul, heure d’Asr, ajustements en minutes, ajustement de la date hégirienne, illumination, notifications, compte à rebours du badge, thème et langue.`,
+      `Vos réglages${nb}: méthode de calcul, heure d’Asr, ajustements en minutes, ajustement de la date hégirienne, illumination, notifications, adhan sur la page, compte à rebours du badge, thème et langue.`,
     ],
     storesSync:
       'Awqat utilise le stockage synchronisé du navigateur. Si vous êtes connecté à Chrome ou Firefox avec la synchronisation activée, votre navigateur copie ces réglages sur vos autres appareils via votre compte Google ou Mozilla. Cette copie est gérée par votre navigateur. Awqat n’y a jamais accès.',
@@ -144,6 +152,7 @@ export const privacyCopy: Record<Lang, PrivacyCopy> = {
       geolocation: `Pour savoir où vous êtes, uniquement quand vous touchez «${nb}Utiliser ma position${nb}».`,
       notifications:
         'Pour afficher une notification à l’heure de la prière. Vous pouvez la désactiver dans les réglages. Elle est affichée par votre système et rien n’est envoyé.',
+      scripting: `Pour afficher l’adhan sur l’onglet ouvert à l’heure de la prière, si vous activez «${nb}Adhan sur la page${nb}». Awqat ne demande l’accès à tous les sites qu’à ce moment-là, et ne s’en sert que pour afficher l’adhan${nb}: rien sur la page n’est lu ni envoyé. Désactivez le réglage et l’accès est rendu.`,
     },
     deleteTitle: 'Supprimer vos données',
     deleteBody: `Retirez Awqat de votre navigateur et celui-ci efface tout ce qu’Awqat avait enregistré. Rien d’autre à demander${nb}: Awqat n’en garde aucune copie.`,
@@ -159,7 +168,7 @@ export const privacyCopy: Record<Lang, PrivacyCopy> = {
 
   ar: {
     title: 'سياسة الخصوصية',
-    updated: 'آخر تحديث: 27 نوفمبر 2026',
+    updated: 'آخر تحديث: 5 ديسمبر 2026',
     shortTitle: 'باختصار',
     short:
       'لا يملك «أوقات» حسابًا، ولا أدوات تتبّع، ولا إعلانات، ولا خادمًا خاصًا به. تُحسب مواقيت الصلاة على جهازك. أمران فقط قد يغادرانه: إحداثياتك عندما تطلب من «أوقات» تحديد مدينتك، والنص الذي تكتبه عند البحث عن مدينة.',
@@ -167,7 +176,7 @@ export const privacyCopy: Record<Lang, PrivacyCopy> = {
     storesIntro: 'يحتفظ «أوقات» بما يلي في مساحة تخزين الإضافات في متصفحك:',
     storesItems: [
       'موقعك: خط العرض، خط الطول، اسم المدينة، البلد والمنطقة الزمنية.',
-      'إعداداتك: طريقة الحساب، وقت العصر، تعديلات الدقائق، تعديل التاريخ الهجري، التوهّج، الإشعارات، العدّ التنازلي في الشارة، المظهر واللغة.',
+      'إعداداتك: طريقة الحساب، وقت العصر، تعديلات الدقائق، تعديل التاريخ الهجري، التوهّج، الإشعارات، الأذان على الصفحة، العدّ التنازلي في الشارة، المظهر واللغة.',
     ],
     storesSync:
       'يستعمل «أوقات» التخزين المتزامن في المتصفح. إن كنت مسجّلًا الدخول في Chrome أو Firefox مع تفعيل المزامنة، ينسخ متصفحك هذه الإعدادات إلى أجهزتك الأخرى عبر حسابك في Google أو Mozilla. يتولّى متصفحك هذه النسخة، ولا يطّلع عليها «أوقات» أبدًا.',
@@ -201,6 +210,8 @@ export const privacyCopy: Record<Lang, PrivacyCopy> = {
       geolocation: 'لمعرفة مكانك، فقط عند الضغط على «استعمل موقعي».',
       notifications:
         'لعرض إشعار عند وقت الصلاة. يمكنك إيقافه من الإعدادات. يعرضه نظامك ولا يُرسَل أي شيء.',
+      scripting:
+        'لعرض الأذان فوق الصفحة المفتوحة عند وقت الصلاة، إن فعّلت «الأذان على الصفحة». لا يطلب «أوقات» الوصول إلى كل المواقع إلا عندها، ولا يستعمله إلا لعرض الأذان: لا يُقرأ شيء من الصفحة ولا يُرسَل. أوقف الإعداد ويُسحب هذا الوصول.',
     },
     deleteTitle: 'حذف بياناتك',
     deleteBody:

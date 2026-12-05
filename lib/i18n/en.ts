@@ -81,6 +81,10 @@ const en = {
     glowHelp: 'The badge pulses for one minute',
     notify: 'Notify at prayer time',
     notifyHelp: 'A system notification, even when the toolbar is hidden',
+    adhan: 'Adhan on the page',
+    adhanHelp:
+      'The adhan, its du’a and a hadith over the page you’re on, silently, for one minute. Asks for access to all sites, only to draw it.',
+    adhanClose: 'Close the adhan',
     badgeWindow: 'Countdown in the badge',
     badgeWindowHelp: 'How long before each prayer the badge counts down',
     badgeWindows: { 15: '15 min', 30: '30 min', 60: '1 h', always: 'Always' },

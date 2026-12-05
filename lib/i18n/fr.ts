@@ -79,6 +79,10 @@ const fr = {
     glowHelp: 'Le badge pulse pendant une minute',
     notify: 'Notification à l’heure de la prière',
     notifyHelp: 'Une notification système, même si la barre d’outils est masquée',
+    adhan: 'Adhan sur la page',
+    adhanHelp:
+      'L’adhan, son invocation et un hadith sur la page ouverte, sans son, pendant une minute. Demande l’accès à tous les sites, uniquement pour l’afficher.',
+    adhanClose: 'Fermer l’adhan',
     badgeWindow: 'Compte à rebours dans le badge',
     badgeWindowHelp: 'Combien de temps avant chaque prière le badge décompte',
     badgeWindows: { 15: '15 min', 30: '30 min', 60: '1 h', always: 'Toujours' },

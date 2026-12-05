@@ -23,6 +23,8 @@ export type Settings = {
   adjustments: Record<PrayerName, number>
   glow: boolean
   notify: boolean
+  /** The in-page adhan overlay; needs the optional `<all_urls>` permission too. */
+  adhanOverlay: boolean
   /** Minutes before a prayer that the badge shows the countdown. */
   badgeWindow: BadgeWindow
   /** Days to shift the Hijri date to match the local moon-sighting announcement. */
@@ -44,6 +46,7 @@ export const DEFAULTS: Settings = {
   adjustments: { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
   glow: true,
   notify: true,
+  adhanOverlay: false,
   badgeWindow: 30,
   hijriOffset: 0,
   lang: 'auto',
@@ -55,9 +58,12 @@ export const MAX_HIJRI_OFFSET = 2
 
 export const settingsItem = storage.defineItem<Settings>('sync:settings', {
   fallback: DEFAULTS,
-  version: 2,
-  // v2 added city, notify, badgeWindow and hijriOffset.
-  migrations: { 2: (old: Partial<Settings>) => ({ ...DEFAULTS, ...old }) },
+  version: 3,
+  // v2 added city, notify, badgeWindow and hijriOffset; v3 added adhanOverlay.
+  migrations: {
+    2: (old: Partial<Settings>) => ({ ...DEFAULTS, ...old }),
+    3: (old: Partial<Settings>) => ({ ...DEFAULTS, ...old }),
+  },
 })
 /** Set once the user closes the "pin Awqat" hint. */
 export const pinHintDismissedItem = storage.defineItem<boolean>('local:pinHintDismissed', {

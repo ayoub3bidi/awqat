@@ -35,10 +35,17 @@ it("a new location keeps the user's own method", async () => {
 })
 
 it('migrates v1 settings by adding the new fields with their defaults', async () => {
-  const { notify, badgeWindow, hijriOffset, city, ...v1 } = DEFAULTS
+  const { notify, badgeWindow, hijriOffset, city, adhanOverlay, ...v1 } = DEFAULTS
   await fakeBrowser.storage.sync.set({ settings: { ...v1, glow: false, label: 'Tunis, Tunisia' } })
   await settingsItem.migrate()
   expect(await getSettings()).toEqual({ ...DEFAULTS, glow: false, label: 'Tunis, Tunisia' })
+})
+
+it('migrates v2 settings by adding adhanOverlay, off', async () => {
+  const { adhanOverlay, ...v2 } = DEFAULTS
+  await fakeBrowser.storage.sync.set({ settings: { ...v2, notify: false }, settings$: { v: 2 } })
+  await settingsItem.migrate()
+  expect(await getSettings()).toEqual({ ...DEFAULTS, notify: false, adhanOverlay: false })
 })
 
 it('clamps the Hijri offset to ±2 days', async () => {

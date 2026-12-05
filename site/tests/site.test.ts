@@ -84,7 +84,7 @@ describe('privacy pages', () => {
     '$file names every permission and the contact address',
     ({ file }) => {
       const html = readFileSync(join(dist, file), 'utf8')
-      for (const perm of ['storage', 'alarms', 'geolocation', 'notifications'])
+      for (const perm of ['storage', 'alarms', 'geolocation', 'notifications', 'scripting'])
         expect(html).toContain(perm)
       expect(html).toContain('contact@ayoub3bidi.me')
     },

@@ -14,6 +14,7 @@ Awqat puts a countdown to the next prayer on the extension's toolbar badge (`23m
 
 - **Lives in your toolbar:** the badge counts down the last 30 minutes before each prayer (pin Awqat from the Extensions menu to see it). Hover it any time to see the exact time ("Asr at 15:42").
 - **Glows and notifies when it's time:** the badge pulses for one minute at each prayer and a system notification appears. You can turn either off.
+- **Adhan on the page (optional, off by default):** at prayer time the page you're on dims, its edges glow green, and the adhan, the du'a after it and a short hadith appear line by line for one minute. No sound. Click or press Esc to close it.
 - **Your countdown window:** the badge counts down the last 15, 30 or 60 minutes before a prayer, or all the time.
 - **Hijri date and Jumu'ah:** the popup shows today's Hijri date (Umm al-Qura, turning over at Maghrib, adjustable by ±2 days to match your country's moon sighting) and names Friday's Dhuhr Jumu'ah.
 - **Right for where you pray:** prayer times are computed on your device. The calculation method is picked from your country, and you can move any prayer a few minutes earlier or later to match your mosque.
@@ -27,7 +28,8 @@ Five prayers only. Sunrise isn't a prayer, so after Fajr the countdown goes stra
 
 - Prayer times are computed offline with [adhan-js](https://github.com/batoulapps/adhan-js).
 - If you tap "Use my location", your coordinates are sent once to [BigDataCloud](https://www.bigdatacloud.com) to get your city's name. If you search for a city instead, the text you type is sent to [Open-Meteo](https://open-meteo.com).
-- Nothing else leaves your device: no analytics and no tracking. The extension asks for four permissions only: `storage`, `alarms`, `geolocation` and `notifications`.
+- Nothing else leaves your device: no analytics and no tracking. The extension asks for five permissions only: `storage`, `alarms`, `geolocation`, `notifications` and `scripting`.
+- Access to all sites is optional and asked for only when you turn on "Adhan on the page". It's used only to draw the overlay on the tab you're on at prayer time. Awqat reads nothing from the page.
 
 The full policy is at [awqat.ayoub3bidi.me/privacy](https://awqat.ayoub3bidi.me/privacy).
 

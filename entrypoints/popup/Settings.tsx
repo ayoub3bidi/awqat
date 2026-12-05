@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { browser } from 'wxt/browser'
+import { ALL_SITES } from '../../lib/adhan'
 import { LANG_NAMES, type Lang, messages, resolveLang } from '../../lib/i18n'
 import { placeLabel } from '../../lib/location'
 import { PRAYERS } from '../../lib/prayer'
@@ -27,6 +28,15 @@ export function SettingsScreen({ s, lang, uiLang, onBack }: Props) {
   const backButton = useRef<HTMLButtonElement>(null)
 
   useEffect(() => backButton.current?.focus(), [])
+  // Show the real state: the site access can be removed from the browser's extensions page, and
+  // in Firefox the permission prompt can close the popup before the grant is saved.
+  const adhanOn = s.adhanOverlay
+  useEffect(() => {
+    browser.permissions.contains(ALL_SITES).then((granted) => {
+      if (granted !== adhanOn) updateSettings({ adhanOverlay: granted })
+    })
+  }, [adhanOn])
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onBack()
     window.addEventListener('keydown', onKey)
@@ -165,6 +175,31 @@ export function SettingsScreen({ s, lang, uiLang, onBack }: Props) {
               type="checkbox"
               checked={s.glow}
               onChange={(e) => updateSettings({ glow: e.target.checked })}
+              className="m-0 size-5 shrink-0 accent-[#0F6E56]"
+            />
+          </label>
+
+          <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-[15px]">
+            <span className="flex flex-col gap-0.5">
+              <span>{p.adhan}</span>
+              <span className="text-xs text-muted">{p.adhanHelp}</span>
+            </span>
+            <input
+              type="checkbox"
+              checked={s.adhanOverlay}
+              onChange={(e) => {
+                if (e.target.checked) {
+                  // No await before the request: the browser needs it inside the click.
+                  browser.permissions.request(ALL_SITES).then((granted) => {
+                    if (granted) updateSettings({ adhanOverlay: true })
+                  })
+                } else {
+                  // Removed first, so the check above doesn't see it still granted and turn it back on.
+                  browser.permissions
+                    .remove(ALL_SITES)
+                    .then(() => updateSettings({ adhanOverlay: false }))
+                }
+              }}
               className="m-0 size-5 shrink-0 accent-[#0F6E56]"
             />
           </label>
