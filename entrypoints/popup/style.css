@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
 
 /* Bundled fonts: nothing is fetched from the network. */
 @import "@fontsource/inter/latin-400.css";
@@ -7,6 +7,11 @@
 @import "@fontsource/ibm-plex-sans-arabic/arabic-400.css";
 @import "@fontsource/ibm-plex-sans-arabic/arabic-500.css";
 @import "@fontsource/ibm-plex-sans-arabic/arabic-600.css";
+
+/* Explicit sources: auto-detection also scans site/ and .output/, so a rebuild from the
+   store sources zip (no site/, no .gitignore) would not match the store build. */
+@source "..";
+@source "../../lib";
 
 /* Design tokens (project page › Design spec): light-dark(light, dark).
    Follows the OS unless the theme setting sets data-theme on <html>. */
