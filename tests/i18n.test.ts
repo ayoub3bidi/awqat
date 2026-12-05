@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { dirFor, formatTime, resolveLang } from '../lib/i18n'
+import { dirFor, formatTime, messages, resolveLang } from '../lib/i18n'
 
 it('formats times with Western digits, in the location timezone, in every language', () => {
   const t = new Date('2026-11-19T14:42:00Z') // 15:42 in Tunis
@@ -20,4 +20,11 @@ it('resolves auto from the browser language, else keeps the choice', () => {
   expect(resolveLang('auto', 'de')).toBe('en')
   expect(resolveLang('fr', 'ar')).toBe('fr')
   expect(dirFor('ar')).toBe('rtl')
+})
+
+it('keeps Latin badge names to 3 letters, since a 4th gets clipped', () => {
+  for (const lang of ['en', 'fr'] as const) {
+    for (const name of Object.values(messages[lang].short))
+      expect(name.length).toBeLessThanOrEqual(3)
+  }
 })

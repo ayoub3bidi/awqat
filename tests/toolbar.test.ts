@@ -32,8 +32,8 @@ describe('toolbarState', () => {
       text: '',
       title: 'Asr at 14:47',
     })
-    expect(toolbarState(HERE, minsBefore(30), 'en')).toMatchObject({ text: '30m' })
-    expect(toolbarState(HERE, minsBefore(1), 'en')).toMatchObject({ text: '1m' })
+    expect(toolbarState(HERE, minsBefore(30), 'en')).toMatchObject({ text: '30' })
+    expect(toolbarState(HERE, minsBefore(1), 'en')).toMatchObject({ text: '1' })
   })
 
   it('points at tomorrow’s Fajr after Isha', () => {
@@ -73,7 +73,7 @@ describe('refresh and alarms', () => {
   it('sets the badge, icon and prayer alarm once a location is set', async () => {
     await settingsItem.setValue(HERE)
     await refresh(minsBefore(30))
-    expect(await fakeBrowser.action.getBadgeText({})).toBe('30m')
+    expect(await fakeBrowser.action.getBadgeText({})).toBe('30')
     expect(await fakeBrowser.action.getTitle({})).toBe('Asr at 14:47')
     expect(setIcon).toHaveBeenCalledWith({
       path: { 16: '/icon/next-asr-16.png', 32: '/icon/next-asr-32.png' },
@@ -137,19 +137,14 @@ describe('glow', () => {
     await done
   })
 
-  it('uses 3-letter names on Firefox, where 4 letters clip', async () => {
+  it('uses 3-letter names, since a 4th letter clips', async () => {
     const ISHA = new Date('2026-11-20T17:37:00Z')
     vi.setSystemTime(ISHA)
-    vi.stubEnv('FIREFOX', 'true') // WXT sets a boolean; stubEnv types only allow strings
-    try {
-      const done = glow(ISHA.getTime())
-      await vi.advanceTimersByTimeAsync(1000)
-      expect(await fakeBrowser.action.getBadgeText({})).toBe('Ish')
-      await vi.advanceTimersByTimeAsync(GLOW_MS)
-      await done
-    } finally {
-      vi.unstubAllEnvs()
-    }
+    const done = glow(ISHA.getTime())
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(await fakeBrowser.action.getBadgeText({})).toBe('Ish')
+    await vi.advanceTimersByTimeAsync(GLOW_MS)
+    await done
   })
 
   it('is skipped when muted', async () => {
@@ -188,10 +183,10 @@ describe('glow', () => {
 describe('badge window setting', () => {
   it.each([
     [15, 20, ''],
-    [15, 15, '15m'],
-    [60, 45, '45m'],
+    [15, 15, '15'],
+    [60, 45, '45'],
     [60, 61, ''],
-    ['always', 120, '2:00'],
+    ['always', 120, '2h'],
   ] as const)('window %s, %i min before: %j', (badgeWindow, min, text) => {
     expect(toolbarState({ ...HERE, badgeWindow }, minsBefore(min), 'en')).toMatchObject({ text })
   })

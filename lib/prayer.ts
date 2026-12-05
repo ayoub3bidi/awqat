@@ -128,10 +128,13 @@ export function formatClock(ms: number): string {
   return `−${pad(Math.floor(total / 3600))}:${pad(Math.floor(total / 60) % 60)}:${pad(total % 60)}`
 }
 
-/** Badge countdown: `23m`, `1:23`, `10h`. A colon, not `h`: `1h23` was too wide and got clipped. */
+/**
+ * Badge countdown, 2 characters at most (wider text gets clipped): total minutes up to 99
+ * (`23`, `80`), then whole hours: `1h`–`9h`, and a bare `10`–`23` from ten hours on.
+ */
 export function formatCountdown(ms: number): string {
   const { h, m } = countdownParts(ms)
-  if (h >= 10) return `${h}h`
-  if (h >= 1) return `${h}:${String(m).padStart(2, '0')}`
-  return `${m}m`
+  const total = h * 60 + m
+  if (total < 100) return String(total)
+  return h < 10 ? `${h}h` : String(h)
 }

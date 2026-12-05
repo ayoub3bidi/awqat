@@ -23,8 +23,6 @@ export const LATE_GLOW_MS = 2 * 60_000
 const GREEN = [15, 110, 86] // #0F6E56
 const AMBER = [250, 199, 117] // #FAC775
 const IDLE = '#5F5E5A'
-/** Firefox clips 4-letter badge text; the other Latin short names are already 3 letters. */
-const FIREFOX_SHORT: Partial<Record<keyof Messages['short'], string>> = { fajr: 'Fjr', isha: 'Ish' }
 
 export type ToolbarState =
   | { kind: 'noLocation'; title: string }
@@ -129,9 +127,7 @@ export async function glow(scheduledTime: number) {
 
   const start = Date.now()
   await glowUntilItem.setValue(start + GLOW_MS)
-  await browser.action.setBadgeText({
-    text: (import.meta.env.FIREFOX && lang !== 'ar' && FIREFOX_SHORT[key]) || m.short[key],
-  })
+  await browser.action.setBadgeText({ text: m.short[key] })
 
   await new Promise<void>((done) => {
     const id = setInterval(() => {

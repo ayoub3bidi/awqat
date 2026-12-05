@@ -11,8 +11,8 @@ const en = {
     maghrib: 'Maghrib',
     isha: 'Isha',
   },
-  /** Badge text during the glow, max 4 characters. */
-  short: { fajr: 'Fajr', dhuhr: 'Dhr', asr: 'Asr', maghrib: 'Mgh', isha: 'Isha', jumuah: 'Jum' },
+  /** Badge text during the glow, max 3 characters: a 4th gets clipped. */
+  short: { fajr: 'Fjr', dhuhr: 'Dhr', asr: 'Asr', maghrib: 'Mag', isha: 'Ish', jumuah: 'Jum' },
   tooltip: (prayer: string, time: string) => `${prayer} at ${time}`,
   noLocation: 'Awqat: set your location',
   noTimes: 'Awqat: no prayer times here today',

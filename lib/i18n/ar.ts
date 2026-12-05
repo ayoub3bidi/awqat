@@ -10,7 +10,7 @@ const ar = {
     maghrib: 'المغرب',
     isha: 'العشاء',
   },
-  short: { fajr: 'فجر', dhuhr: 'ظهر', asr: 'عصر', maghrib: 'مغرب', isha: 'عشاء', jumuah: 'جمعة' },
+  short: { fajr: 'فجر', dhuhr: 'ظهر', asr: 'عصر', maghrib: 'مغر', isha: 'عشاء', jumuah: 'جمعة' },
   tooltip: (prayer: string, time: string) => `${prayer} على الساعة ${time}`,
   noLocation: 'أوقات: حدّد موقعك',
   noTimes: 'أوقات: لا مواقيت صلاة هنا اليوم',

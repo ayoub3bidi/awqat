@@ -131,13 +131,15 @@ describe('todaysTimes', () => {
 describe('formatCountdown', () => {
   const min = 60_000
   it.each([
-    [30_000, '1m'],
-    [59 * min, '59m'],
-    [60 * min, '1:00'],
-    [83 * min, '1:23'],
-    [599 * min, '9:59'],
-    [600 * min, '10h'],
-    [-5 * min, '0m'],
+    [30_000, '1'],
+    [59 * min, '59'],
+    [80 * min, '80'],
+    [99 * min, '99'],
+    [100 * min, '1h'],
+    [599 * min, '9h'],
+    [600 * min, '10'],
+    [23 * 60 * min + 59 * min, '23'],
+    [-5 * min, '0'],
   ])('%i ms → %s', (ms, text) => expect(formatCountdown(ms)).toBe(text))
 })
 
