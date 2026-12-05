@@ -71,7 +71,21 @@ pnpm test      # checks the built pages (run `pnpm build` first)
 
 Pushes to `main` that touch `site/` deploy the site automatically once lint, build and tests pass.
 
-Build steps for the extension, including how to reproduce the exact store zips, will be added here with v1.
+### Build the extension from source
+
+You need Node 24 and pnpm 10 (`corepack enable` picks the exact pnpm version from `package.json`). This works from a clone of the repo or from the `awqat-<version>-sources.zip` attached to each release.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm zip           # .output/awqat-<version>-chrome.zip
+pnpm zip:firefox   # .output/awqat-<version>-firefox.zip and awqat-<version>-sources.zip
+```
+
+The files inside these zips are the same as in the ones uploaded to the Chrome Web Store and Firefox Add-ons. The zips are also attached to every [GitHub release](https://github.com/ayoub3bidi/awqat/releases).
+
+To try it unpacked: `pnpm build` (or `pnpm build:firefox`), then load `.output/chrome-mv3` from `chrome://extensions` with Developer mode on, or `.output/firefox-mv3/manifest.json` from `about:debugging` in Firefox.
+
+To develop: `pnpm dev` (or `pnpm dev:firefox`) opens a browser with the extension loaded and reloads it on every change. `pnpm check` runs lint, typecheck, tests and both builds.
 
 ## Contributing
 

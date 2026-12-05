@@ -24,5 +24,5 @@ export default defineConfig({
     }),
   }),
   vite: () => ({ plugins: [tailwindcss()] }),
-  zip: { excludeSources: ['site/**', '*.html'] },
+  zip: { excludeSources: ['site/**', 'store/**', '*.html'] },
 })
