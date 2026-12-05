@@ -12,6 +12,10 @@
    Follows the OS unless the theme setting sets data-theme on <html>. */
 :root {
   color-scheme: light dark;
+}
+/* Tokens on body: the light-dark() polyfill resolves them where declared, so they must sit
+   where the forced color-scheme below applies. */
+body {
   --bg: light-dark(#ffffff, #1b2120);
   --ink: light-dark(#14201c, #e8eeeb);
   --muted: light-dark(#5b6b66, #9aaba5);
@@ -22,12 +26,6 @@
   --next-bg: light-dark(#e1f5ee, #0e3b31);
   --next-text: light-dark(#04342c, #cff3e6);
   --next-sub: light-dark(#2f5a4e, #9fd8c4);
-}
-:root[data-theme="light"] {
-  color-scheme: light;
-}
-:root[data-theme="dark"] {
-  color-scheme: dark;
 }
 
 @theme inline {
@@ -55,14 +53,12 @@
   --color-amber-dot: #e0a93b;
 }
 
-html {
+/* On body, not html: Chrome's stylesheet for extension pages sets body's font and a 75% size.
+   Chrome sizes the popup to the body; it caps it at 800 × 600.
+   Colors live here too, so light-dark() resolves against body's forced color-scheme. */
+body {
   background: var(--bg);
   color: var(--ink);
-}
-
-/* On body, not html: Chrome's stylesheet for extension pages sets body's font and a 75% size.
-   Chrome sizes the popup to the body; it caps it at 800 × 600. */
-body {
   font-family: var(--font-sans);
   font-size: 16px;
   line-height: normal;
@@ -73,6 +69,14 @@ body {
 }
 html:lang(ar) body {
   font-family: var(--font-ar);
+}
+/* Forced on body, not :root: changing the root's color-scheme live leaves Chrome's popup
+   painted as a bare white/black canvas until it is reopened. */
+:root[data-theme="light"] body {
+  color-scheme: light;
+}
+:root[data-theme="dark"] body {
+  color-scheme: dark;
 }
 
 :focus-visible {
