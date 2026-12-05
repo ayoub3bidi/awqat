@@ -14,7 +14,7 @@ import {
   updateSettings,
 } from '../../lib/settings'
 import { LocationPicker } from './LocationPicker'
-import { fieldClass, PATHS, Segmented, Stepper, Stroke, sectionLabel } from './ui'
+import { PATHS, Segmented, Select, Stepper, Stroke, sectionLabel } from './ui'
 
 const REPO_URL = 'https://github.com/ayoub3bidi/awqat'
 const SITE_URL = 'https://awqat.ayoub3bidi.me'
@@ -75,20 +75,20 @@ export function SettingsScreen({ s, lang, uiLang, onBack }: Props) {
             <label htmlFor="method" className={sectionLabel}>
               {p.method}
             </label>
-            <select
+            <Select
               id="method"
               value={s.method}
               onChange={(e) =>
                 updateSettings({ method: e.target.value as MethodId, methodSource: 'user' })
               }
-              className={fieldClass}
+              className="h-11 text-sm"
             >
               {METHOD_IDS.map((id) => (
                 <option key={id} value={id}>
                   {t.methods[id]}
                 </option>
               ))}
-            </select>
+            </Select>
             <span className="text-xs text-muted">
               {p.methodHelp}
               {s.methodSource === 'user' && (
@@ -232,11 +232,11 @@ export function SettingsScreen({ s, lang, uiLang, onBack }: Props) {
             <label htmlFor="lang" className={sectionLabel}>
               {p.language}
             </label>
-            <select
+            <Select
               id="lang"
               value={s.lang}
               onChange={(e) => updateSettings({ lang: e.target.value as Settings['lang'] })}
-              className={fieldClass}
+              className="h-11 text-sm"
             >
               <option value="auto">{p.langAuto(LANG_NAMES[resolveLang('auto', uiLang)])}</option>
               {(Object.keys(LANG_NAMES) as Lang[]).map((l) => (
@@ -244,7 +244,7 @@ export function SettingsScreen({ s, lang, uiLang, onBack }: Props) {
                   {LANG_NAMES[l]}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
         </div>
 

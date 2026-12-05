@@ -1,7 +1,7 @@
 import { LANG_NAMES, type Lang, messages } from '../../lib/i18n'
 import { updateSettings } from '../../lib/settings'
 import { LocationPicker } from './LocationPicker'
-import { ArchIcon } from './ui'
+import { ArchIcon, Select } from './ui'
 
 /** First run, no location yet. Saving one switches App to the main screen. */
 export function Onboarding({ lang }: { lang: Lang }) {
@@ -18,18 +18,18 @@ export function Onboarding({ lang }: { lang: Lang }) {
       </div>
       <div className="mt-auto flex items-center justify-center gap-1.5 pt-4 text-xs text-muted">
         <label htmlFor="lang">{p.language}</label>
-        <select
+        <Select
           id="lang"
           value={lang}
           onChange={(e) => updateSettings({ lang: e.target.value as Lang })}
-          className="h-8 rounded-lg border border-field bg-field-bg px-2 text-xs text-ink"
+          className="h-8 text-xs"
         >
           {(Object.keys(LANG_NAMES) as Lang[]).map((l) => (
             <option key={l} value={l}>
               {LANG_NAMES[l]}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
     </main>
   )

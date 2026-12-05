@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 
 // Icon shapes copied from site/src/components/icons.tsx (site/ is a separate package).
 
@@ -33,6 +33,7 @@ export const PATHS = {
   check: 'M5 12l5 5L20 7',
   mapPin: 'M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z',
   back: 'M15 6l-6 6 6 6',
+  chevronDown: 'M6 9l6 6 6-6',
   crosshair: 'M12 2v3M12 19v3M2 12h3M19 12h3',
   gear: 'M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
 }
@@ -91,8 +92,24 @@ export function Nums({ text }: { text: string }) {
 }
 
 export const sectionLabel = 'text-xs font-semibold text-muted uppercase tracking-[0.06em]'
-export const fieldClass =
-  'h-11 rounded-[10px] border border-field bg-field-bg px-3 text-sm text-ink focus:border-accent'
+
+/** A native select drawn like the other fields: our chevron instead of the browser's arrow.
+ * Pass the height and text size in `className`. */
+export function Select({ className = '', ...props }: ComponentProps<'select'>) {
+  return (
+    <span className="relative flex">
+      <select
+        {...props}
+        className={`w-full cursor-pointer appearance-none truncate rounded-[10px] border border-field bg-field-bg ps-3 pe-9 text-ink transition-colors duration-150 hover:border-muted focus:border-accent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent ${className}`}
+      />
+      <Stroke
+        d={PATHS.chevronDown}
+        size={16}
+        className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-muted"
+      />
+    </span>
+  )
+}
 
 type SegmentedProps<T extends string> = {
   legend: string
