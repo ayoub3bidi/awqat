@@ -1,7 +1,7 @@
 {
   "name": "awqat-site",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Landing page and privacy policy for Awqat, served at awqat.ayoub3bidi.me.",
   "license": "MIT",
   "homepage": "https://awqat.ayoub3bidi.me",
