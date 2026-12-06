@@ -143,9 +143,15 @@ Privacy policy URL: see Shared.
 
 - Add-on URL: `https://addons.mozilla.org/firefox/addon/awqat/`
 - Summary: use the English manifest description (AMO pre-fills it, 250 characters max).
-- Description: the descriptions above (AMO has a per-language editor).
+- Description: the English and French descriptions above, using the "Localize for" menu on
+  Edit Product Page. AMO has no Arabic listing locale, so there's no Arabic description there;
+  the add-on itself is still fully in Arabic.
 - Categories: Alerts & Updates
-- Tags: prayer times, islam, muslim, salah, adhan, countdown
+- Tags: none. AMO only offers a fixed list (ad blocker, vpn, youtube…) and none fits Awqat.
+- Homepage: `https://awqat.ayoub3bidi.me` (Additional Details). Contributions URL:
+  `https://github.com/sponsors/ayoub3bidi`.
+- Icon and screenshots: upload `public/icon/128.png` and `store/images/screenshot-*.png` under
+  Images. AMO doesn't take the manifest icon, so without this it shows a puzzle piece.
 - Support email and website: see Shared.
 - License: MIT
 - Privacy policy (AMO wants the text itself): paste the short version and the link:
@@ -154,7 +160,9 @@ Privacy policy URL: see Shared.
 Awqat has no account, no analytics, no ads and no server of its own. Prayer times are computed on your device. Two things can leave it: your coordinates, once, when you tap "Use my location" (sent to BigDataCloud to get your city's name), and the text you type when you search for a city (sent to Open-Meteo). Settings are stored in the browser's sync storage. Awqat never reads the pages you visit. Full policy: https://awqat.ayoub3bidi.me/privacy
 ```
 
-- Source code: **Yes**. Upload `awqat-<version>-sources.zip` from the same GitHub release.
+- Source code: **Yes**. Upload `awqat-<version>-sources.zip` from the same GitHub release. If
+  the submission flow doesn't ask, upload it afterwards under Manage Status & Versions › the
+  version › Source code.
 - Notes to reviewer:
 
 ```text
@@ -169,6 +177,8 @@ The bundle is WXT (Vite) + React + Tailwind. adhan-js computes prayer times offl
 Network: the popup calls api.bigdatacloud.net once when the user taps "Use my location" (reverse geocoding for the city name) and geocoding-api.open-meteo.com when the user searches for a city. Both are declared in data_collection_permissions as locationInfo. Nothing else is sent.
 
 The optional <all_urls> host permission is requested only when the user turns on "Adhan on the page" in the settings; the content script only draws an overlay and reads nothing from the page.
+
+About the 3 innerHTML warnings: content-scripts/adhan.js assigns a constant SVG string (the close icon, `const X` in entrypoints/adhan.content.ts); no page or user data reaches it. The two in chunks/popup-*.js are React DOM's internal dangerouslySetInnerHTML handler; the extension never uses dangerouslySetInnerHTML.
 
 To test quickly: open the popup, search "Tunis", and set the badge countdown to "Always" in the settings.
 ```

@@ -8,6 +8,11 @@
   The time left until the next prayer, right in your browser toolbar.
 </p>
 
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/odhdbaelkeelbdfneobllbekmmpaihpd">Chrome Web Store</a> ·
+  <a href="https://addons.mozilla.org/firefox/addon/awqat/">Firefox Add-ons</a>
+</p>
+
 ## What it does
 
 Awqat puts a countdown to the next prayer on the extension's toolbar badge (`23`) in the last half hour before it, and makes the badge glow softly when the prayer time arrives. Click it to see today's five prayer times. There's no dashboard, no ads and no account.
@@ -94,7 +99,7 @@ Issues and pull requests are welcome, especially:
 - prayer times that don't match your local mosque (please include your city, method and the times you expected);
 - translation fixes, or a new language.
 
-This is a side project, maintained on a best-effort basis.
+This is a side project, maintained on a best-effort basis. See [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request, and [SECURITY.md](SECURITY.md) to report a vulnerability.
 
 ## License and support
 

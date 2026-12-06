@@ -1,0 +1,55 @@
+name: Prayer times don't match my mosque
+description: A prayer time in Awqat differs from your mosque or your country's official timetable.
+title: "[Times] "
+labels: [prayer-times]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! Most differences come from the calculation method or the Asr setting, so the details below let us check quickly.
+        You can also move any prayer a few minutes under Settings › Adjust minutes.
+  - type: input
+    id: city
+    attributes:
+      label: City and country
+      placeholder: Tunis, Tunisia
+    validations:
+      required: true
+  - type: input
+    id: method
+    attributes:
+      label: Calculation method
+      description: As shown in Settings › Calculation method.
+    validations:
+      required: true
+  - type: dropdown
+    id: asr
+    attributes:
+      label: Asr time
+      description: As shown in Settings › Asr time.
+      options:
+        - Standard
+        - Hanafi
+    validations:
+      required: true
+  - type: input
+    id: date
+    attributes:
+      label: Date
+      placeholder: 2026-12-06
+    validations:
+      required: true
+  - type: textarea
+    id: times
+    attributes:
+      label: Times shown by Awqat and the times you expected
+      placeholder: |
+        Awqat:    Fajr 05:45  Dhuhr 12:15  Asr 14:48  Maghrib 17:08  Isha 18:38
+        Expected: Fajr 05:43  Dhuhr 12:15  Asr 14:48  Maghrib 17:10  Isha 18:38
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source of the expected times
+      description: Your mosque, a ministry timetable (a link helps a lot), or an app.

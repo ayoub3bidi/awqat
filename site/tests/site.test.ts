@@ -24,6 +24,8 @@ const ALLOWED_LINKS = [
   'https://github.com/sponsors/ayoub3bidi',
   'https://www.bigdatacloud.com',
   'https://open-meteo.com',
+  'https://chromewebstore.google.com/detail/odhdbaelkeelbdfneobllbekmmpaihpd',
+  'https://addons.mozilla.org/firefox/addon/awqat/',
 ]
 
 describe.each(pages)('$file', ({ file, lang, dir, url }) => {

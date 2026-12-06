@@ -1,0 +1,48 @@
+name: Bug report
+description: Something in Awqat doesn't work as expected.
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Browser
+      options:
+        - Chrome
+        - Firefox
+        - Another Chromium browser (Edge, Brave, Opera…)
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Browser version and Awqat version
+      description: Awqat's version is on chrome://extensions or about:addons.
+      placeholder: Chrome 158, Awqat 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: Windows 11, macOS 16, Ubuntu 26.04…
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the popup
+        2. …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected and what happened instead
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or console errors
+      description: Optional. Don't include your exact coordinates.
