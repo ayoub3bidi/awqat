@@ -1,7 +1,7 @@
 import { ArchIcon, BRANDS, Brand, PATHS, Stroke } from '../components/icons'
 import { Footer, Header } from '../components/Layout'
 import { PopupPreview } from '../components/PopupPreview'
-import { CHROME_URL, FIREFOX_URL, href, messages, REPO_URL, SPONSOR_URL } from '../i18n'
+import { CHROME_URL, FIREFOX_URL, href, messages, REPO_URL, SPONSOR_URL, VIDEO_URL } from '../i18n'
 import type { Lang } from '../i18n/types'
 
 const outlineBtn =
@@ -142,6 +142,35 @@ export function Landing({ lang }: { lang: Lang }) {
               ))}
             </ol>
           </div>
+        </section>
+
+        <section className="mx-auto max-w-[1168px] px-6 pb-22">
+          <h2 className="mb-8 text-[30px] font-semibold sm:text-4xl">{t.videoTitle}</h2>
+          {/* A link, not an embed: the site loads nothing from other origins. */}
+          <a
+            href={VIDEO_URL}
+            aria-label={t.videoLabel}
+            className="group relative block overflow-hidden rounded-2xl border border-line"
+          >
+            <img
+              src="/video.jpg"
+              alt=""
+              width={1120}
+              height={630}
+              loading="lazy"
+              className="aspect-video w-full object-cover"
+            />
+            <span className="absolute inset-0 m-auto flex size-18 items-center justify-center rounded-full bg-hero text-white transition group-hover:scale-110">
+              <svg
+                viewBox="0 0 24 24"
+                className="ms-1 size-8"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d="M8 5v14l11-7z" />
+              </svg>
+            </span>
+          </a>
         </section>
 
         <section className="mx-auto flex max-w-[1168px] flex-wrap items-center justify-between gap-6 px-6 pb-22">

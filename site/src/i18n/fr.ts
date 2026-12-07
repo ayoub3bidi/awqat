@@ -82,6 +82,8 @@ const fr: Messages = {
     'Le texte que vous tapez quand vous cherchez une ville (Open-Meteo).',
     'Rien d’autre. Les horaires de prière sont calculés hors ligne, sur votre appareil.',
   ],
+  videoTitle: 'Awqat en action',
+  videoLabel: 'Regarder la vidéo d’Awqat sur YouTube',
   ossTitle: 'Gratuit et open source',
   ossBody:
     'Sous licence MIT. Lisez le code, signalez un bug ou aidez à le traduire dans votre langue.',

@@ -26,6 +26,7 @@ const ALLOWED_LINKS = [
   'https://open-meteo.com',
   'https://chromewebstore.google.com/detail/odhdbaelkeelbdfneobllbekmmpaihpd',
   'https://addons.mozilla.org/firefox/addon/awqat/',
+  'https://www.youtube.com/watch?v=nHUHVwobUac',
 ]
 
 describe.each(pages)('$file', ({ file, lang, dir, url }) => {

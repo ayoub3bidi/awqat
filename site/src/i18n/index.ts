@@ -14,6 +14,7 @@ export const AUTHOR_URL = 'https://github.com/ayoub3bidi'
 export const CHROME_URL =
   'https://chromewebstore.google.com/detail/odhdbaelkeelbdfneobllbekmmpaihpd'
 export const FIREFOX_URL = 'https://addons.mozilla.org/firefox/addon/awqat/'
+export const VIDEO_URL = 'https://www.youtube.com/watch?v=nHUHVwobUac'
 
 export function dir(lang: Lang) {
   return lang === 'ar' ? 'rtl' : 'ltr'

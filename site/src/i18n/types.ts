@@ -39,6 +39,8 @@ export type Messages = {
   privTitle: string
   privLink: string
   privItems: string[]
+  videoTitle: string
+  videoLabel: string
   ossTitle: string
   ossBody: string
   ossCode: string

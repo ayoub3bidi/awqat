@@ -77,6 +77,8 @@ const en: Messages = {
     'The text you type when you search for a city (Open-Meteo).',
     'Nothing else. Prayer times are computed offline, on your device.',
   ],
+  videoTitle: 'See it in action',
+  videoLabel: 'Watch the Awqat video on YouTube',
   ossTitle: 'Free and open source',
   ossBody: 'MIT licensed. Read the code, report a bug, or help translate it into your language.',
   ossCode: 'View on GitHub',
