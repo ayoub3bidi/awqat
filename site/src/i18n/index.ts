@@ -10,6 +10,7 @@ export const messages: Record<Lang, Messages> = { en, fr, ar }
 export const SITE_URL = 'https://awqat.ayoub3bidi.me'
 export const REPO_URL = 'https://github.com/ayoub3bidi/awqat'
 export const SPONSOR_URL = 'https://github.com/sponsors/ayoub3bidi'
+export const SISTER_URL = 'https://seekless.ayoub3bidi.me'
 export const AUTHOR_URL = 'https://github.com/ayoub3bidi'
 export const CHROME_URL =
   'https://chromewebstore.google.com/detail/odhdbaelkeelbdfneobllbekmmpaihpd'

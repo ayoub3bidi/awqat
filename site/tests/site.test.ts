@@ -20,6 +20,7 @@ const pages = [
 
 // Links visitors can follow. Nothing on these pages may be *loaded* from another origin.
 const ALLOWED_LINKS = [
+  'https://seekless.ayoub3bidi.me/',
   'https://github.com/ayoub3bidi',
   'https://github.com/sponsors/ayoub3bidi',
   'https://www.bigdatacloud.com',

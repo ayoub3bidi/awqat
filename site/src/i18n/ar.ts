@@ -79,6 +79,12 @@ const ar: Messages = {
   ossBody: 'مرخّص بـ MIT. اطّلع على الشيفرة، أبلغ عن خلل، أو ساعد في ترجمته إلى لغتك.',
   ossCode: 'على GitHub',
   ossSponsor: 'ادعم المشروع',
+  sister: {
+    kicker: 'من نفس المطوّر',
+    title: 'SeekLess',
+    body: 'احتفظ بموضعك في الفيديوهات الطويلة. تقفل SeekLess شريط التقدّم ومفاتيح التنقّل في يوتيوب بنقرة واحدة.',
+    cta: 'اعرف المزيد',
+  },
   footMade: 'صنعه',
   footCopy: '© 2026 أوقات',
   popup: {

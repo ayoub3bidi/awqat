@@ -89,6 +89,12 @@ const fr: Messages = {
     'Sous licence MIT. Lisez le code, signalez un bug ou aidez à le traduire dans votre langue.',
   ossCode: 'Voir sur GitHub',
   ossSponsor: 'Soutenir',
+  sister: {
+    kicker: 'Du même auteur',
+    title: 'SeekLess',
+    body: 'Ne perdez plus le fil des longues vidéos. SeekLess verrouille la barre de progression et les touches de navigation de YouTube en un clic.',
+    cta: 'En savoir plus',
+  },
   footMade: 'Fait par',
   footCopy: '© 2026 Awqat',
   popup: {

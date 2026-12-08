@@ -83,6 +83,12 @@ const en: Messages = {
   ossBody: 'MIT licensed. Read the code, report a bug, or help translate it into your language.',
   ossCode: 'View on GitHub',
   ossSponsor: 'Sponsor',
+  sister: {
+    kicker: 'Also by me',
+    title: 'SeekLess',
+    body: 'Keep your place in long videos. SeekLess locks YouTube’s seek bar and seek keys with one click.',
+    cta: 'Learn more',
+  },
   footMade: 'Made by',
   footCopy: '© 2026 Awqat',
   popup: {
